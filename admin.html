@@ -719,13 +719,14 @@
     .rk-pick .adm-cal-day{min-width:0;width:100%;aspect-ratio:auto;height:36px;padding:0}
     .rk-pick-t{font-family:"Bebas Neue",sans-serif;font-size:20px;color:var(--gold);margin-bottom:12px}
     .rk-time-lbl{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text-dim);margin:14px 0 8px}
-    .rk-time{display:flex;align-items:center;gap:8px;background:var(--bg2);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:8px}
-    .rk-time-col{flex:1;display:grid;grid-template-columns:repeat(6,1fr);gap:4px;max-height:118px;overflow-y:auto;padding-right:2px}
-    .rk-time-col button{padding:7px 0;border-radius:7px;border:1px solid transparent;background:none;color:var(--text-muted);font-size:13px;font-weight:600;cursor:pointer;font-family:"DM Sans",sans-serif;transition:all .12s}
-    .rk-time-col button:hover{background:var(--gold-dim);color:var(--gold)}
-    .rk-time-col button.on{background:var(--gold);color:#111;font-weight:800}
-    #rk-mm{grid-template-columns:repeat(4,1fr);flex:.75}
-    .rk-time-sep{font-family:"Bebas Neue",sans-serif;font-size:26px;color:var(--gold)}
+    .rk-time{display:flex;align-items:center;justify-content:center;gap:10px}
+    .rk-tbox{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:text}
+    .rk-tbox input{width:92px;padding:10px 0 6px;border-radius:12px;border:1px solid var(--gold-border);background:var(--bg2);color:var(--gold);font-family:"Bebas Neue",sans-serif;font-size:44px;line-height:1;letter-spacing:3px;text-align:center;outline:none;transition:border-color .15s,box-shadow .15s}
+    .rk-tbox input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,168,76,.18)}
+    .rk-tbox span{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text-dim)}
+    .rk-tbox.bad input{border-color:rgba(248,113,113,.6);color:#f87171}
+    .rk-time-hint{text-align:center;font-size:11px;color:var(--text-dim);margin-top:8px}
+    .rk-time-sep{font-family:"Bebas Neue",sans-serif;font-size:44px;color:var(--gold);margin-bottom:18px}
     .rk-quick{width:100%;margin-top:10px;padding:8px;border-radius:8px;border:1px dashed var(--gold-border);background:none;color:var(--gold);font-size:12px;font-weight:700;cursor:pointer;font-family:"DM Sans",sans-serif}
     .rk-quick:hover{background:var(--gold-dim)}
     .rk-preview{margin-top:12px;padding:10px 12px;border-radius:9px;background:rgba(22,163,74,.1);border:1px solid rgba(74,222,128,.3);color:#86efac;font-size:12.5px;text-align:center}
@@ -4083,24 +4084,25 @@
       ov.onclick = e=>{ if(e.target === ov) ov.classList.remove('open'); };
       document.body.appendChild(ov);
     }
-    const hours = Array.from({length:24},(_,i)=>rkPad(i));
-    const mins  = Array.from({length:12},(_,i)=>rkPad(i*5));
     ov.innerHTML = '<div class="adm-cal rk-pick">'
       +'<div class="rk-pick-t">🔄 Reset anual do ranking</div>'
       +'<div class="adm-cal-header"><button type="button" class="adm-cal-nav" onclick="rkNav(-1)">‹</button><div class="adm-cal-title" id="rk-cal-title"></div><button type="button" class="adm-cal-nav" onclick="rkNav(1)">›</button></div>'
       +'<div class="adm-cal-weekdays">'+['D','S','T','Q','Q','S','S'].map(d=>'<div class="adm-cal-weekday">'+d+'</div>').join('')+'</div>'
       +'<div class="adm-cal-days" id="rk-cal-days"></div>'
       +'<div class="rk-time-lbl">🕒 Horário</div>'
-      +'<div class="rk-time"><div class="rk-time-col" id="rk-hh">'+hours.map(h=>'<button type="button" data-v="'+h+'" onclick="rkSetT(\'hh\',\''+h+'\')">'+h+'</button>').join('')+'</div>'
-      +'<div class="rk-time-sep">:</div>'
-      +'<div class="rk-time-col" id="rk-mm">'+mins.map(m=>'<button type="button" data-v="'+m+'" onclick="rkSetT(\'mm\',\''+m+'\')">'+m+'</button>').join('')+'</div></div>'
+      +'<div class="rk-time">'
+        +'<label class="rk-tbox" id="rk-box-hh"><input id="rk-in-hh" type="text" inputmode="numeric" maxlength="2" autocomplete="off" value="'+rkPick.hh+'" oninput="rkTimeIn(\'hh\',this)" onkeydown="rkTimeKey(event,\'hh\')" onfocus="this.select()" onblur="rkTimeBlur(\'hh\',this)"><span>Hora</span></label>'
+        +'<div class="rk-time-sep">:</div>'
+        +'<label class="rk-tbox" id="rk-box-mm"><input id="rk-in-mm" type="text" inputmode="numeric" maxlength="2" autocomplete="off" value="'+rkPick.mm+'" oninput="rkTimeIn(\'mm\',this)" onkeydown="rkTimeKey(event,\'mm\')" onfocus="this.select()" onblur="rkTimeBlur(\'mm\',this)"><span>Minutos</span></label>'
+      +'</div>'
+      +'<div class="rk-time-hint">Digite o horário de 00:00 a 23:59 · use ↑ ↓ para ajustar</div>'
       +'<button type="button" class="rk-quick" onclick="rkQuickNewYear()">🎆 1º de janeiro à meia-noite</button>'
       +'<div class="rk-preview" id="rk-preview"></div>'
       +'<div class="rk-pick-btns"><button type="button" class="c" onclick="document.getElementById(\'rk-pick-ov\').classList.remove(\'open\')">Cancelar</button><button type="button" class="s" onclick="saveRankReset()">💾 Salvar</button></div>'
       +'</div>';
     rkRender();
     ov.classList.add('open');
-    setTimeout(()=>{ ['hh','mm'].forEach(k=>document.querySelector('#rk-'+k+' button.on')?.scrollIntoView({block:'center'})); },30);
+
   };
   function rkRender(){
     const today = getTodayStr();
@@ -4115,23 +4117,44 @@
       h += '<button type="button" class="adm-cal-day'+(past?' past':'')+(iso===today?' today':'')+(iso===rkPick.date?' selected':'')+'" '+(past?'disabled':'onclick="rkPickDay(\''+iso+'\')"')+'>'+d+'</button>';
     }
     document.getElementById('rk-cal-days').innerHTML = h;
-    ['hh','mm'].forEach(k=>document.querySelectorAll('#rk-'+k+' button').forEach(b=>b.classList.toggle('on', b.dataset.v === rkPick[k])));
-    const val = rkPick.date+'T'+rkPick.hh+':'+rkPick.mm;
+    const okH = rkTimeOk('hh'), okM = rkTimeOk('mm');
+    document.getElementById('rk-box-hh')?.classList.toggle('bad', !okH);
+    document.getElementById('rk-box-mm')?.classList.toggle('bad', !okM);
     const pv = document.getElementById('rk-preview');
+    if(!okH || !okM){ pv.className = 'rk-preview bad'; pv.innerHTML = '⚠️ Digite um horário válido (00:00 a 23:59).'; return; }
+    const val = rkPick.date+'T'+rkPad(+rkPick.hh)+':'+rkPad(+rkPick.mm);
     const past = val <= rkNowLocal();
     pv.className = 'rk-preview'+(past?' bad':'');
     pv.innerHTML = past ? '⚠️ Escolha uma data e horário no futuro.' : 'O ranking será reiniciado em <b>'+rkFmt(val)+'</b>';
   }
   window.rkNav = function(dir){ const d = new Date(rkPick.y, rkPick.m+dir, 1); rkPick.y = d.getFullYear(); rkPick.m = d.getMonth(); rkRender(); };
   window.rkPickDay = function(iso){ rkPick.date = iso; rkRender(); };
-  window.rkSetT = function(k, v){ rkPick[k] = v; rkRender(); };
+  // ── Horário digitado ──
+  function rkTimeOk(k){ const v = String(rkPick[k]||''); if(!/^\d{1,2}$/.test(v)) return false; const n = +v; return k==='hh' ? n<=23 : n<=59; }
+  window.rkTimeIn = function(k, el){
+    el.value = el.value.replace(/\D/g,'').slice(0,2);
+    rkPick[k] = el.value;
+    rkRender();
+    if(k==='hh' && el.value.length===2 && rkTimeOk('hh')) document.getElementById('rk-in-mm')?.focus();
+  };
+  window.rkTimeBlur = function(k, el){ if(rkTimeOk(k)){ rkPick[k] = rkPad(+rkPick[k]); el.value = rkPick[k]; } rkRender(); };
+  window.rkTimeKey = function(e, k){
+    if(e.key!=='ArrowUp' && e.key!=='ArrowDown'){ if(e.key==='Enter') saveRankReset(); return; }
+    e.preventDefault();
+    const max = k==='hh' ? 24 : 60;
+    let n = rkTimeOk(k) ? +rkPick[k] : 0;
+    n = (n + (e.key==='ArrowUp' ? 1 : -1) + max) % max;
+    rkPick[k] = rkPad(n); e.target.value = rkPick[k]; rkRender(); e.target.select();
+  };
   window.rkQuickNewYear = function(){
     const y = new Date().getFullYear() + 1;
-    rkPick.date = y+'-01-01'; rkPick.hh = '00'; rkPick.mm = '00'; rkPick.y = y; rkPick.m = 0; rkRender();
-    ['hh','mm'].forEach(k=>document.querySelector('#rk-'+k+' button.on')?.scrollIntoView({block:'center'}));
+    rkPick.date = y+'-01-01'; rkPick.hh = '00'; rkPick.mm = '00'; rkPick.y = y; rkPick.m = 0;
+    ['hh','mm'].forEach(k=>{ const el = document.getElementById('rk-in-'+k); if(el) el.value = '00'; });
+    rkRender();
   };
   window.saveRankReset = async function(){
-    const val = rkPick.date+'T'+rkPick.hh+':'+rkPick.mm;
+    if(!rkTimeOk('hh') || !rkTimeOk('mm')){ showToast('Digite um horário válido (00:00 a 23:59)','red'); return; }
+    const val = rkPick.date+'T'+rkPad(+rkPick.hh)+':'+rkPad(+rkPick.mm);
     if(val <= rkNowLocal()){ showToast('Escolha uma data e horário no futuro','red'); return; }
     try{
       await setDoc(doc(db,'config','ranking_season'), { resetAt: val }, { merge:true });
