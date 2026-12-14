@@ -1,0 +1,1488 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Edna Cakes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --rose:#e8607a;--rose-dark:#c94060;--rose-light:#f9d0d8;--rose-pale:#fdf0f2;
+      --text:#2d1b1e;--text-muted:#8a6b70;--white:#fff;--sidebar:#1e1215;--sidebar-hover:#2e1a1f;
+      --green:#16a34a;--green-light:#dcfce7;--red:#dc2626;--red-light:#fee2e2;
+      --border:rgba(232,96,122,0.15);--shadow:0 2px 12px rgba(45,27,30,0.08);
+    }
+    body{font-family:'DM Sans',sans-serif;background:#f5eded;color:var(--text);min-height:100vh;}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    @keyframes pulse{0%,100%{opacity:.6}50%{opacity:1}}
+
+    #loadingScreen{position:fixed;inset:0;background:linear-gradient(135deg,#2d1b1e,#3d2227);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;z-index:9999;}
+    #loadingScreen img{height:64px;filter:brightness(0) invert(1);opacity:.9;animation:pulse 1.5s ease-in-out infinite;}
+    #loadingScreen p{color:rgba(255,255,255,.5);font-size:.85rem;}
+
+    #loginScreen{min-height:100vh;display:none;align-items:center;justify-content:center;background:linear-gradient(135deg,#2d1b1e,#3d2227);}
+    .login-box{background:var(--white);border-radius:24px;padding:2.5rem 2rem;width:min(380px,92vw);box-shadow:0 20px 60px rgba(0,0,0,.3);text-align:center;}
+    .login-logo{height:72px;margin-bottom:1.5rem;}
+    .login-title{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--text);margin-bottom:.4rem;}
+    .login-sub{font-size:.85rem;color:var(--text-muted);margin-bottom:2rem;}
+    .login-field{width:100%;padding:.8rem 1rem;border:1.5px solid var(--border);border-radius:12px;font-size:.9rem;font-family:inherit;margin-bottom:.85rem;outline:none;transition:border-color .2s;}
+    .login-field:focus{border-color:var(--rose);}
+    .login-btn{width:100%;padding:.9rem;background:linear-gradient(135deg,var(--rose),var(--rose-dark));color:white;border:none;border-radius:12px;font-size:.95rem;font-weight:600;font-family:inherit;cursor:pointer;transition:opacity .2s;display:flex;align-items:center;justify-content:center;gap:.5rem;}
+    .login-btn:hover{opacity:.9;}.login-btn:disabled{opacity:.6;cursor:not-allowed;}
+    .login-error{background:var(--red-light);color:var(--red);font-size:.82rem;padding:.6rem .9rem;border-radius:8px;margin-bottom:.85rem;display:none;}
+    .login-spinner{width:16px;height:16px;border:2px solid rgba(255,255,255,.4);border-top-color:white;border-radius:50%;animation:spin .7s linear infinite;}
+    .spinner-inline{width:14px;height:14px;border:2px solid rgba(232,96,122,.3);border-top-color:var(--rose);border-radius:50%;animation:spin .7s linear infinite;display:inline-block;}
+    /* ── DRAG AND DROP ── */
+    .drag-handle{width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;cursor:grab;color:var(--text-muted);border-radius:6px;transition:background .15s,color .15s;}
+    .drag-handle:hover{background:var(--rose-pale);color:var(--rose);}
+    .drag-handle:active{cursor:grabbing;}
+    .drag-handle svg{width:16px;height:16px;pointer-events:none;}
+    .product-list-item.dragging{opacity:.45;box-shadow:0 8px 24px rgba(232,96,122,.2);background:var(--rose-pale);}
+    .product-list-item.drag-over{border-color:var(--rose);box-shadow:0 0 0 2px rgba(232,96,122,.25);}
+
+    #adminApp{display:none;min-height:100vh;}
+    .layout{display:flex;min-height:100vh;}
+
+    .sidebar{width:240px;background:var(--sidebar);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:50;transition:transform .3s ease;}
+    .sidebar-brand{padding:1.5rem 1.25rem 1rem;border-bottom:1px solid rgba(255,255,255,.08);}
+    .sidebar-brand img{height:44px;filter:brightness(0) invert(1);opacity:.9;}
+    .sidebar-brand p{color:rgba(255,255,255,.45);font-size:.72rem;margin-top:.35rem;letter-spacing:.05em;}
+    .sidebar-nav{flex:1;padding:1rem 0;overflow-y:auto;}
+    .nav-label{font-size:.65rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.3);padding:.75rem 1.25rem .4rem;}
+    .nav-item{display:flex;align-items:center;gap:.75rem;padding:.75rem 1.25rem;color:rgba(255,255,255,.65);cursor:pointer;transition:background .2s,color .2s;font-size:.88rem;border-left:3px solid transparent;user-select:none;}
+    .nav-item:hover{background:var(--sidebar-hover);color:rgba(255,255,255,.9);}
+    .nav-item.active{background:rgba(232,96,122,.15);color:var(--rose-light);border-left-color:var(--rose);font-weight:600;}
+    .nav-item svg{width:16px;height:16px;flex-shrink:0;}
+    .sidebar-footer{padding:1rem 1.25rem;border-top:1px solid rgba(255,255,255,.08);}
+    .user-info{color:rgba(255,255,255,.45);font-size:.75rem;margin-bottom:.6rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .logout-btn{display:flex;align-items:center;gap:.6rem;color:rgba(255,255,255,.45);font-size:.82rem;cursor:pointer;transition:color .2s;background:none;border:none;font-family:inherit;width:100%;}
+    .logout-btn:hover{color:rgba(255,255,255,.8);}
+    .logout-btn svg{width:14px;height:14px;}
+
+    .main{margin-left:240px;flex:1;min-height:100vh;}
+    .topbar{background:var(--white);padding:0 1.5rem;height:60px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:40;}
+    .topbar-title{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--text);}
+    .topbar-right{display:flex;align-items:center;gap:.75rem;}
+    .save-status{font-size:.75rem;color:var(--text-muted);display:flex;align-items:center;gap:.35rem;}
+    .save-status.saving{color:var(--rose)}.save-status.saved{color:var(--green)}
+    .save-status svg{width:12px;height:12px;}
+    .view-site-btn{display:flex;align-items:center;gap:.4rem;background:var(--rose-pale);color:var(--rose-dark);border:1px solid var(--border);border-radius:8px;padding:.45rem .9rem;font-size:.8rem;font-weight:500;cursor:pointer;text-decoration:none;font-family:inherit;transition:background .2s;}
+    .view-site-btn:hover{background:var(--rose-light);}
+    .view-site-btn svg{width:13px;height:13px;}
+    .hamburger-mobile{display:none;background:none;border:none;cursor:pointer;color:var(--text);}
+    .hamburger-mobile svg{width:22px;height:22px;}
+    .content{padding:1.75rem 1.5rem;max-width:900px;}
+
+    .panel{display:none;}.panel.active{display:block;}
+
+    .card{background:var(--white);border-radius:16px;padding:1.5rem;box-shadow:var(--shadow);border:1px solid var(--border);margin-bottom:1.25rem;}
+    .card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:.75rem;}
+    .card-title{font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;color:var(--text);display:flex;align-items:center;gap:.5rem;}
+    .card-title svg{width:16px;height:16px;color:var(--rose);}
+
+    label{display:block;font-size:.8rem;font-weight:600;color:var(--text-muted);margin-bottom:.35rem;letter-spacing:.03em;}
+    input[type=text],input[type=email],input[type=tel],input[type=url],input[type=password],textarea{width:100%;padding:.7rem .9rem;border:1.5px solid var(--border);border-radius:10px;font-size:.88rem;font-family:inherit;color:var(--text);background:var(--white);outline:none;transition:border-color .2s,box-shadow .2s;}
+    input:focus,textarea:focus{border-color:var(--rose);box-shadow:0 0 0 3px rgba(232,96,122,.12);}
+    textarea{resize:vertical;min-height:80px;line-height:1.5;}
+    .field{margin-bottom:1rem;}
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+    @media(max-width:560px){.grid-2{grid-template-columns:1fr;}}
+
+    .photo-upload-row{display:flex;align-items:flex-start;gap:1rem;background:var(--rose-pale);border:1.5px dashed rgba(232,96,122,.35);border-radius:12px;padding:1rem;flex-wrap:wrap;}
+    .photo-upload-area{flex:1;min-width:180px;}
+    .photo-upload-area input[type=file]{display:none;}
+    .photo-upload-label{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;padding:1rem;border:1.5px dashed rgba(232,96,122,.4);border-radius:10px;cursor:pointer;background:white;transition:border-color .2s,background .2s;text-align:center;}
+    .photo-upload-label:hover{border-color:var(--rose);background:var(--rose-pale);}
+    .photo-upload-label svg{width:22px;height:22px;color:var(--rose);}
+    .photo-upload-label span{font-size:.8rem;color:var(--text-muted);}
+    .photo-upload-label strong{font-size:.85rem;color:var(--rose);}
+    .photo-size-hint{flex-shrink:0;background:white;border-radius:10px;padding:.75rem 1rem;min-width:160px;}
+    .photo-size-hint p{font-size:.75rem;color:var(--text-muted);line-height:1.5;}
+    .photo-size-hint strong{color:var(--text);display:block;font-size:.78rem;margin-bottom:.3rem;}
+    .photo-preview-wrap{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.75rem;}
+    .photo-preview-item{position:relative;width:72px;height:72px;border-radius:8px;overflow:hidden;border:2px solid var(--rose-light);}
+    .photo-preview-item img{width:100%;height:100%;object-fit:cover;}
+    .photo-preview-item .remove-photo{position:absolute;top:2px;right:2px;width:18px;height:18px;background:rgba(220,38,38,.85);border-radius:50%;border:none;cursor:pointer;color:white;font-size:10px;display:flex;align-items:center;justify-content:center;}
+
+    .btn{display:inline-flex;align-items:center;gap:.4rem;padding:.65rem 1.2rem;border-radius:10px;font-size:.85rem;font-weight:600;font-family:inherit;cursor:pointer;border:none;transition:all .2s;}
+    .btn svg{width:14px;height:14px;}
+    .btn-primary{background:linear-gradient(135deg,var(--rose),var(--rose-dark));color:white;box-shadow:0 3px 10px rgba(232,96,122,.3);}
+    .btn-primary:hover{opacity:.9;transform:translateY(-1px);}
+    .btn-primary:disabled{opacity:.6;cursor:not-allowed;transform:none;}
+    .btn-secondary{background:var(--rose-pale);color:var(--rose-dark);border:1px solid var(--border);}
+    .btn-secondary:hover{background:var(--rose-light);}
+    .btn-danger{background:var(--red-light);color:var(--red);border:1px solid rgba(220,38,38,.2);}
+    .btn-danger:hover{background:#fecaca;}
+    .btn-sm{padding:.4rem .75rem;font-size:.78rem;}
+
+    .product-list-item{display:flex;align-items:center;gap:1rem;padding:.85rem 1rem;background:var(--white);border:1px solid var(--border);border-radius:12px;margin-bottom:.6rem;transition:box-shadow .2s;}
+    .product-list-item:hover{box-shadow:0 4px 16px rgba(232,96,122,.1);}
+    .product-thumb{width:52px;height:52px;border-radius:10px;object-fit:cover;background:var(--rose-pale);flex-shrink:0;}
+    .product-info{flex:1;min-width:0;}
+    .product-info h4{font-size:.9rem;font-weight:600;color:var(--text);}
+    .product-info p{font-size:.78rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .product-actions{display:flex;gap:.4rem;flex-shrink:0;}
+
+    .price-row{display:flex;align-items:center;gap:.5rem;margin-bottom:.5rem;flex-wrap:wrap;}
+    .price-row input{flex:1;min-width:100px;}
+
+    .tags-editor{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.5rem;}
+    .tag-pill{display:inline-flex;align-items:center;gap:.3rem;background:var(--rose-pale);color:var(--rose-dark);border:1px solid rgba(232,96,122,.2);font-size:.78rem;padding:.3rem .65rem;border-radius:50px;}
+    .tag-pill button{background:none;border:none;cursor:pointer;color:var(--rose);font-size:12px;line-height:1;padding:0;}
+    .tag-add-row{display:flex;gap:.5rem;}
+    .tag-add-row input{flex:1;}
+
+    .toast{position:fixed;bottom:1.5rem;right:1.5rem;z-index:9999;background:#1e1215;color:white;padding:.85rem 1.25rem;border-radius:12px;font-size:.88rem;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.25);transform:translateY(20px);opacity:0;transition:all .3s ease;pointer-events:none;display:flex;align-items:center;gap:.6rem;max-width:300px;}
+    .toast.show{transform:translateY(0);opacity:1;}
+    .toast.success{border-left:3px solid #22c55e;}
+    .toast.error{border-left:3px solid var(--red);}
+    .toast svg{width:16px;height:16px;flex-shrink:0;}
+
+    .confirm-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;display:flex;align-items:center;justify-content:center;padding:1rem;opacity:0;pointer-events:none;transition:opacity .2s;}
+    .confirm-overlay.open{opacity:1;pointer-events:all;}
+    .confirm-box{background:white;border-radius:16px;padding:1.75rem;width:min(360px,95vw);box-shadow:0 20px 60px rgba(0,0,0,.2);}
+    .confirm-box h3{font-family:'Playfair Display',serif;font-size:1.1rem;margin-bottom:.6rem;}
+    .confirm-box p{font-size:.85rem;color:var(--text-muted);margin-bottom:1.5rem;line-height:1.5;}
+    .confirm-btns{display:flex;gap:.75rem;justify-content:flex-end;}
+
+    #editProductPanel{position:fixed;top:0;right:0;width:min(560px,100vw);height:100vh;background:white;z-index:200;box-shadow:-8px 0 40px rgba(0,0,0,.15);overflow-y:auto;transform:translateX(100%);transition:transform .35s cubic-bezier(.77,0,.175,1);}
+    #editProductPanel.open{transform:translateX(0);}
+    .edit-panel-header{padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:white;z-index:1;}
+    .edit-panel-header h2{font-family:'Playfair Display',serif;font-size:1.1rem;}
+    .edit-panel-close{background:var(--rose-pale);border:none;border-radius:50%;width:32px;height:32px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--rose);font-size:16px;transition:background .2s;}
+    .edit-panel-close:hover{background:var(--rose-light);}
+    .edit-panel-body{padding:1.5rem;}
+    .panel-overlay{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:199;opacity:0;pointer-events:none;transition:opacity .3s;}
+    .panel-overlay.open{opacity:1;pointer-events:all;}
+
+    .sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:49;}
+    @media(max-width:768px){
+      .sidebar{transform:translateX(-100%);}.sidebar.open{transform:translateX(0);}
+      .sidebar-overlay{display:block;opacity:0;pointer-events:none;transition:opacity .3s;}.sidebar-overlay.open{opacity:1;pointer-events:all;}
+      .main{margin-left:0;}.hamburger-mobile{display:flex;}.content{padding:1.25rem 1rem;}
+    }
+
+    .divider{border:none;border-top:1px solid var(--border);margin:1.25rem 0;}
+    .section-subtitle{font-size:.82rem;color:var(--text-muted);margin-bottom:1rem;line-height:1.5;}
+    .badge{display:inline-block;font-size:.7rem;font-weight:600;padding:.2rem .6rem;border-radius:50px;}
+    .badge-rose{background:var(--rose-pale);color:var(--rose-dark);}
+    .current-url{font-size:.75rem;color:var(--text-muted);margin-top:.3rem;}
+    .add-btn-row{display:flex;justify-content:flex-end;margin-top:.5rem;}
+    .empty-state{text-align:center;padding:2rem;color:var(--text-muted);font-size:.88rem;}
+  </style>
+</head>
+<body>
+
+<div id="loadingScreen">
+  <img src="https://i.imgur.com/F6PR9Bu.png" alt="Edna Cakes" onerror="this.style.display='none'">
+  <p>Carregando painel...</p>
+</div>
+
+<div id="loginScreen">
+  <div class="login-box">
+    <img src="https://i.imgur.com/F6PR9Bu.png" alt="Edna Cakes" class="login-logo" onerror="this.style.display='none'">
+    <h2 class="login-title">Painel Admin</h2>
+    <p class="login-sub">Entre com seu e-mail e senha</p>
+    <div class="login-error" id="loginError"></div>
+    <input type="email" class="login-field" id="loginEmail" placeholder="seu@email.com" autocomplete="email">
+    <input type="password" class="login-field" id="loginPass" placeholder="Senha" autocomplete="current-password">
+    <button class="login-btn" id="loginBtn" onclick="doLogin()">Entrar</button>
+  </div>
+</div>
+
+<div id="adminApp">
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <img src="https://i.imgur.com/F6PR9Bu.png" alt="Edna Cakes" onerror="this.style.display='none'">
+        <p>Painel Administrativo</p>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-label">Geral</div>
+        <div class="nav-item active" onclick="showPanel('cardapio',this)">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
+          Cardápio
+        </div>
+        <div class="nav-item" onclick="showPanel('logo',this)">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+          Logo da Marca
+        </div>
+        <div class="nav-item" onclick="showPanel('contatos',this)">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.18 2 2 0 0 1 3.59 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.5a16 16 0 0 0 6 6l.92-.92a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21.73 16a2 2 0 0 1 .27.92z"/></svg>
+          Contatos
+        </div>
+        <div class="nav-item" onclick="showPanel('info',this)">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          Informações
+        </div>
+        <div class="nav-label" style="margin-top:.5rem;">Promoções</div>
+        <div class="nav-item" onclick="showPanel('especial',this)">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          Cardápio Especial
+        </div>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="user-info" id="userEmail"></div>
+        <button class="logout-btn" onclick="doLogout()">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Sair
+        </button>
+      </div>
+    </aside>
+
+    <div class="main">
+      <div class="topbar">
+        <div style="display:flex;align-items:center;gap:.75rem;">
+          <button class="hamburger-mobile" onclick="openSidebar()">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <span class="topbar-title" id="topbarTitle">Cardápio</span>
+        </div>
+        <div class="topbar-right">
+          <span class="save-status" id="saveStatus"></span>
+          <a href="https://edna-cakes.vercel.app" target="_blank" class="view-site-btn">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            Ver site
+          </a>
+        </div>
+      </div>
+
+      <div class="content">
+        <!-- CARDÁPIO -->
+        <div class="panel active" id="panel-cardapio">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
+                Itens do Cardápio
+              </div>
+              <div style="display:flex;gap:.5rem;flex-wrap:wrap;">
+                <button class="btn btn-secondary btn-sm" onclick="confirmResetDefaults()" title="Restaurar dados padrão">
+                  <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="width:13px;height:13px"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.5"/></svg>
+                  Restaurar padrão
+                </button>
+                <button class="btn btn-primary" onclick="openNewProduct()">
+                  <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  Novo item
+                </button>
+              </div>
+            </div>
+            <p class="section-subtitle">Clique em "Editar" para alterar fotos, preços, sabores e descrição.</p>
+            <div id="productListContainer"><div class="empty-state"><span class="spinner-inline"></span> Carregando...</div></div>
+          </div>
+        </div>
+
+        <!-- LOGO -->
+        <div class="panel" id="panel-logo">
+          <div class="card">
+            <div class="card-title" style="margin-bottom:1rem;">
+              <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg>
+              Logo da Marca
+            </div>
+            <p class="section-subtitle">O logo aparece no topo do site e na seção principal.</p>
+            <div class="field">
+              <label>Logo atual</label>
+              <img id="currentLogoPreview" src="" alt="Logo" style="height:80px;object-fit:contain;border-radius:12px;border:2px solid var(--rose-light);display:block;margin-top:.4rem;">
+            </div>
+            <div class="field">
+              <label>Substituir logo</label>
+              <div class="photo-upload-row">
+                <div class="photo-upload-area">
+                  <input type="file" id="logoFileInput" accept="image/*" onchange="handleLogoUpload(event)">
+                  <label for="logoFileInput" class="photo-upload-label">
+                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    <strong>Clique para fazer upload</strong>
+                    <span>PNG ou JPG transparente</span>
+                  </label>
+                </div>
+                <div class="photo-size-hint">
+                  <strong>📐 Tamanho ideal</strong>
+                  <p>• <b>400 × 400 px</b><br>• Fundo transparente (PNG)<br>• Máx. 500 KB</p>
+                </div>
+              </div>
+              <div id="logoNewPreview" style="margin-top:.75rem;display:none;">
+                <img id="logoNewImg" style="height:70px;object-fit:contain;border-radius:10px;border:2px solid var(--rose-light);">
+              </div>
+            </div>
+            <div class="field">
+              <label>Ou cole a URL da imagem</label>
+              <input type="url" id="logoUrlInput" placeholder="https://res.cloudinary.com/...">
+            </div>
+            <button class="btn btn-primary" onclick="saveLogo()">
+              <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              Salvar logo
+            </button>
+
+            <hr class="divider" style="margin-top:1.5rem;">
+
+            <div class="card-title" style="margin:1.25rem 0 1rem;">
+              <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="3"/><path d="M7 7h10M7 12h6"/></svg>
+              Favicon (ícone da aba do navegador)
+            </div>
+            <p class="section-subtitle">Ícone que aparece na aba do navegador. Recomendamos usar o mesmo logo.</p>
+            <div class="field">
+              <label>Favicon atual</label>
+              <img id="currentFaviconPreview" src="" alt="Favicon" style="height:48px;width:48px;object-fit:contain;border-radius:8px;border:2px solid var(--rose-light);display:block;margin-top:.4rem;background:var(--rose-pale);">
+            </div>
+            <div class="field">
+              <label>Substituir favicon</label>
+              <div class="photo-upload-row">
+                <div class="photo-upload-area">
+                  <input type="file" id="faviconFileInput" accept="image/*" onchange="handleFaviconUpload(event)">
+                  <label for="faviconFileInput" class="photo-upload-label">
+                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    <strong>Clique para fazer upload</strong>
+                    <span>PNG ou ICO recomendado</span>
+                  </label>
+                </div>
+                <div class="photo-size-hint">
+                  <strong>📐 Tamanho ideal</strong>
+                  <p>• <b>64 × 64 px</b><br>• Fundo transparente<br>• PNG ou ICO<br>• Máx. 100 KB</p>
+                </div>
+              </div>
+              <div id="faviconNewPreview" style="margin-top:.75rem;display:none;">
+                <img id="faviconNewImg" style="height:48px;width:48px;object-fit:contain;border-radius:8px;border:2px solid var(--rose-light);">
+              </div>
+            </div>
+            <div class="field">
+              <label>Ou cole a URL do favicon</label>
+              <input type="url" id="faviconUrlInput" placeholder="https://res.cloudinary.com/...">
+            </div>
+            <button class="btn btn-primary" onclick="saveFavicon()">
+              <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              Salvar favicon
+            </button>
+          </div>
+        </div>
+
+        <!-- CONTATOS -->
+        <div class="panel" id="panel-contatos">
+          <div class="card">
+            <div class="card-title" style="margin-bottom:1rem;">
+              <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.18 2 2 0 0 1 3.59 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.5a16 16 0 0 0 6 6l.92-.92a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21.73 16a2 2 0 0 1 .27.92z"/></svg>
+              Contatos
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label>Número do WhatsApp</label>
+                <input type="tel" id="contactWpp" placeholder="5522996079822">
+                <p class="current-url">Somente números com DDI. Ex: 5522999999999</p>
+              </div>
+              <div class="field">
+                <label>Exibição do WhatsApp</label>
+                <input type="text" id="contactWppDisplay" placeholder="(22) 99607-9822">
+              </div>
+            </div>
+            <div class="field">
+              <label>Instagram (usuário, sem @)</label>
+              <input type="text" id="contactIg" placeholder="edna_cakes024">
+            </div>
+            <button class="btn btn-primary" onclick="saveContatos()">
+              <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              Salvar contatos
+            </button>
+          </div>
+        </div>
+
+        <!-- INFO -->
+        <div class="panel" id="panel-info">
+          <div class="card">
+            <div class="card-title" style="margin-bottom:1rem;">
+              <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              Informações Importantes
+            </div>
+            <p class="section-subtitle">Avisos que aparecem na seção de contatos do site.</p>
+            <div id="infoItemsContainer"></div>
+            <div class="add-btn-row">
+              <button class="btn btn-secondary" onclick="addInfoItem()">
+                <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" style="width:12px;height:12px"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Adicionar item
+              </button>
+            </div>
+            <hr class="divider">
+            <button class="btn btn-primary" onclick="saveInfo()">
+              <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              Salvar informações
+            </button>
+          </div>
+        </div>
+
+        <!-- ESPECIAL -->
+        <div class="panel" id="panel-especial">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                Cardápio Especial
+              </div>
+              <label class="especial-toggle">
+                <input type="checkbox" id="especialAtivo" onchange="toggleEspecial(this.checked)">
+                <span class="toggle-track">
+                  <span class="toggle-thumb"></span>
+                </span>
+                <span id="especialToggleLabel" style="font-size:.85rem;font-weight:600;color:var(--text-muted);margin-left:.4rem;">Desativado</span>
+              </label>
+            </div>
+            <p class="section-subtitle">Crie um cardápio especial para datas comemorativas como Natal, Dia das Mães, Páscoa, etc. Quando ativado, aparece em destaque no site do cliente.</p>
+
+            <div id="especialFields">
+              <div class="grid-2">
+                <div class="field">
+                  <label>Nome do evento</label>
+                  <input type="text" id="especialTitulo" placeholder="Ex: Cardápio de Natal 🎄">
+                </div>
+                <div class="field">
+                  <label>Válido até (opcional)</label>
+                  <input type="date" id="especialValidade">
+                </div>
+              </div>
+              <div class="field">
+                <label>Descrição / subtítulo</label>
+                <input type="text" id="especialDesc" placeholder="Ex: Encomendas abertas até 20 de dezembro!">
+              </div>
+              <div class="field">
+                <label>💬 Mensagem do WhatsApp</label>
+                <input type="text" id="especialMensagemWpp" placeholder="Ex: Olá, eu desejo realizar uma encomenda do Cardápio de Natal!">
+                <p style="font-size:.75rem;color:var(--text-muted);margin-top:.3rem;">Texto que aparece pré-preenchido quando o cliente clica em "Fazer encomenda". Se vazio, usa o padrão automático.</p>
+              </div>
+              <div class="field">
+                <label>Cor do banner</label>
+                <div style="display:flex;gap:.75rem;flex-wrap:wrap;" id="especialCorOptions">
+                  <label class="cor-option" onclick="selectCor('rose')"><input type="radio" name="especial_cor" value="rose" checked> <span style="background:linear-gradient(135deg,#e8607a,#c94060);" class="cor-swatch"></span> Rosa</label>
+                  <label class="cor-option" onclick="selectCor('gold')"><input type="radio" name="especial_cor" value="gold"> <span style="background:linear-gradient(135deg,#c8975a,#a0722a);" class="cor-swatch"></span> Dourado</label>
+                  <label class="cor-option" onclick="selectCor('green')"><input type="radio" name="especial_cor" value="green"> <span style="background:linear-gradient(135deg,#16a34a,#15803d);" class="cor-swatch"></span> Verde</label>
+                  <label class="cor-option" onclick="selectCor('purple')"><input type="radio" name="especial_cor" value="purple"> <span style="background:linear-gradient(135deg,#7c3aed,#5b21b6);" class="cor-swatch"></span> Roxo</label>
+                  <label class="cor-option" onclick="selectCor('red')"><input type="radio" name="especial_cor" value="red"> <span style="background:linear-gradient(135deg,#dc2626,#b91c1c);" class="cor-swatch"></span> Vermelho</label>
+                </div>
+              </div>
+
+              <hr class="divider">
+
+              <div style="margin-bottom:.75rem;">
+                <div style="font-family:'Playfair Display',serif;font-size:.95rem;font-weight:700;color:var(--text);margin-bottom:.6rem;">Itens do cardápio especial</div>
+                <p class="section-subtitle" style="margin-bottom:.75rem;">Cada item pode ter foto, nome, descrição e preço simples ou com tamanhos.</p>
+                <div style="display:flex;gap:.5rem;flex-wrap:wrap;">
+                  <button class="btn btn-secondary btn-sm" onclick="addEspecialItem('simple')">
+                    <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" style="width:12px;height:12px"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    + Sabor simples
+                  </button>
+                  <button class="btn btn-secondary btn-sm" onclick="addEspecialItem('variant')">
+                    <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" style="width:12px;height:12px"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    + Sabor com tamanhos
+                  </button>
+                </div>
+              </div>
+              <div id="especialItensContainer"></div>
+            </div>
+
+            <hr class="divider">
+            <div class="field">
+              <label>⏱️ Velocidade do carrossel (segundos por item)</label>
+              <input type="number" id="especialVelocidade" min="2" max="20" value="5" style="max-width:120px;">
+              <p style="font-size:.75rem;color:var(--text-muted);margin-top:.3rem;">No site, os itens passam sozinhos um a um. Ex: 5 = troca a cada 5 segundos.</p>
+            </div>
+            <div class="field">
+              <label>📝 Observações</label>
+              <textarea id="especialObservacoes" rows="7" oninput="previewObs()" placeholder="Pedidos de rabanadas no mínimo 5 unidades.&#10;Encomendas até o dia 20/12.&#10;Retirada no local.&#10;Taxa de entrega R$10,00.&#10;Encomendas mediante sinal de 50%.&#10;Aceitamos dinheiro e pix."></textarea>
+              <div style="background:#fff8e6;border:1px solid #f1d98a;border-radius:10px;padding:.7rem .85rem;margin-top:.5rem;font-size:.8rem;line-height:1.5;color:#5a4a1a;">
+                <strong>Como preencher:</strong> escreva <u>uma observação por linha</u> (aperte Enter para pular de linha). Não precisa colocar hífen nem marcador, o site cria os tópicos ✦ automaticamente.<br>
+                <strong>Exemplo:</strong><br>
+                Retirada no local.<br>
+                Taxa de entrega R$10,00.<br>
+                Aceitamos dinheiro e pix.
+              </div>
+              <p style="font-size:.75rem;color:var(--text-muted);margin:.6rem 0 .3rem;">Pré-visualização de como aparece no site:</p>
+              <div id="obsPreview" style="background:#fff;border:1.5px solid rgba(0,0,0,.08);border-radius:12px;padding:.7rem .9rem;font-size:.82rem;color:#3a2a2a;line-height:1.55;"></div>
+            </div>
+            <hr class="divider">
+            <button class="btn btn-primary" onclick="saveEspecial()">
+              <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              Salvar cardápio especial
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT PANEL -->
+<div class="panel-overlay" id="panelOverlay" onclick="closeEditPanel()"></div>
+<div id="editProductPanel">
+  <div class="edit-panel-header">
+    <h2 id="editPanelTitle">Editar item</h2>
+    <button class="edit-panel-close" onclick="closeEditPanel()">✕</button>
+  </div>
+  <div class="edit-panel-body" id="editPanelBody"></div>
+</div>
+
+<!-- CONFIRM -->
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <h3 id="confirmTitle">Confirmar exclusão</h3>
+    <p id="confirmText">Tem certeza?</p>
+    <div class="confirm-btns">
+      <button class="btn btn-secondary" onclick="closeConfirm()">Cancelar</button>
+      <button class="btn btn-danger" id="confirmOkBtn">Excluir</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" id="toastIcon"><polyline points="20 6 9 17 4 12"/></svg>
+  <span id="toastMsg"></span>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged }
+  from "https://www.gstatic.com/firebasejs/12.12.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, onSnapshot }
+  from "https://www.gstatic.com/firebasejs/12.12.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyB07t3jzqRz7kj20HwQ7Qw0A8QhIztDO20",
+  authDomain: "edna-cakes.firebaseapp.com",
+  projectId: "edna-cakes",
+  storageBucket: "edna-cakes.firebasestorage.app",
+  messagingSenderId: "231236226396",
+  appId: "1:231236226396:web:9d2af6ca43d26c91800599"
+};
+const app  = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db   = getFirestore(app);
+const DOCREF = () => doc(db, 'site', 'dados');
+
+const DEFAULT = {
+  logo: 'https://i.imgur.com/F6PR9Bu.png',
+  contatos: { wppNumber:'5522996079822', wppDisplay:'(22) 99607-9822', instagram:'edna_cakes024' },
+  info: ['Encomenda mediante entrada de 50%.','Topper não incluso no valor.','Taxa de entrega: R$10,00.','Encomendas somente pelo WhatsApp.'],
+  products: [
+    { id:'cupcakes', mensagemWpp:'Olá, eu desejo realizar uma encomenda de Bolo Naked Cake! 🎂', title:'Bolos Naked Cake', badge:'Popular', shortDesc:'Elegantes, personalizáveis e irresistíveis', description:'Bolos elegantes e sofisticados com camadas de bolo e recheio à vista.', cardImage:'https://i.imgur.com/uFrFZGHm.png', images:['https://i.imgur.com/mJ6Krcx.jpeg','https://i.imgur.com/VOE52K6.jpeg','https://i.imgur.com/qI2w05l.jpeg','https://i.imgur.com/0b5QDSW.jpeg','https://i.imgur.com/k91fmpf.jpeg','https://i.imgur.com/EDCtl46.jpeg'], pricesLabel:'Tamanhos e Preços', prices:[{flavor:'15 cm (10–12 fatias)',price:'R$ 120,00'},{flavor:'20 cm (25–30 fatias)',price:'R$ 180,00'},{flavor:'25 cm (35–40 fatias)',price:'R$ 240,00'},{flavor:'30 cm (45–50 fatias)',price:'R$ 290,00'}], doughs:['Baunilha','Chocolate'], fillings:['Ninho gourmet','Brigadeiro de chocolate gourmet','Beijinho gourmet','Doce de leite gourmet','Prestígio','Ninho com Nutella','Ninho com Ouro Branco'], additionals:[{name:'Morango',price:'a partir de R$ 7,00'},{name:'Nutella',price:'a partir de R$ 10,00'},{name:'Nozes',price:'a partir de R$ 10,00'},{name:'Docinhos gourmet',price:'R$ 1,00 a unidade'}], observations:'Pedido mínimo com 48h de antecedência.' },
+    { id:'bolos', mensagemWpp:'Olá, eu desejo realizar uma encomenda de Rocambole! 🍰', title:'Rocambole', badge:'', shortDesc:'Doce, macio e irresistível', description:'Rocambole delicioso e macio, recheado com sabores gourmet!', cardImage:'https://i.imgur.com/upiuoy2m.png', images:['https://i.imgur.com/3DHYo7Q.jpeg','https://i.imgur.com/tBAfCzp.jpeg','https://i.imgur.com/hmLo7K6.jpeg'], pricesLabel:'Preços e Sabores', prices:[{flavor:'Doce de Leite Gourmet',price:'R$ 60,00'},{flavor:'Ninho Gourmet',price:'R$ 60,00'},{flavor:'Brigadeiro de Chocolate Gourmet',price:'R$ 60,00'},{flavor:'Beijinho Gourmet',price:'R$ 60,00'}], observations:'Pedido mínimo: 24h de antecedência.' },
+    { id:'brigadeiros', mensagemWpp:'Olá, eu desejo realizar uma encomenda de Brownies! 🍫', title:'Brownie', badge:'', shortDesc:'Sabores exclusivos e tradicionais', description:'Brownies deliciosos com chocolate belga e sabores exclusivos.', cardImage:'https://i.imgur.com/C0x8ygIm.png', images:['https://i.imgur.com/KvXeI1D.jpeg','https://i.imgur.com/XcukGOY.jpeg'], pricesLabel:'Preços e Recheios', prices:[{flavor:'Brigadeiro gourmet',price:'R$ 6,00/unid'},{flavor:'Doce de Leite gourmet',price:'R$ 6,00/unid'},{flavor:'Ninho gourmet',price:'R$ 6,00/unid'}], observations:'Realizar pedidos de no mínimo 5 unidades.' },
+    { id:'palhaitaliana', mensagemWpp:'Olá, eu desejo realizar uma encomenda de Palha Italiana! 🍬', title:'Palha Italiana', badge:'', shortDesc:'Irresistível e deliciosa', description:'Palha Italiana irresistível e deliciosa, com recheios maravilhosos.', cardImage:'https://i.imgur.com/1qsbV8Nm.png', images:['https://i.imgur.com/KGE6F4j.jpeg','https://i.imgur.com/fUCRZP9.jpeg','https://i.imgur.com/5y0UeOo.jpeg'], pricesLabel:'Preços e Sabores', prices:[{flavor:'Ninho com Brigadeiro',price:'R$ 7,00/unid'},{flavor:'Ninho com Morango',price:'R$ 7,00/unid'},{flavor:'Ninho com Nutella',price:'R$ 10,00/unid'}], observations:'Mínimo de 5 unidades.' },
+    { id:'tortas', mensagemWpp:'Olá, eu desejo realizar uma encomenda de Torta! 🎂', title:'Tortas', badge:'', shortDesc:'Deliciosas e personalizadas', description:'Tortas deliciosas com combinações perfeitas de sabores!', cardImage:'https://i.imgur.com/ueszqbkm.png', images:['https://i.imgur.com/5RithSH.jpeg','https://i.imgur.com/ht4QRky.jpeg','https://i.imgur.com/p8SVwdn.jpeg','https://i.imgur.com/8pRb80Q.jpeg'], pricesLabel:'Preços e Sabores', prices:[{flavor:'Bannofe',description:'Farofa de biscoito, doce de leite gourmet, chantninho e banana.',variants:[{name:'Travessa pequena',price:'R$ 40,00'},{name:'Travessa grande',price:'R$ 90,00'}]},{flavor:'Morangoffe',description:'Farofa de biscoito, creme de ninho, chantininho e morangos.',variants:[{name:'Travessa pequena',price:'R$ 50,00'},{name:'Travessa grande',price:'R$ 100,00'}]},{flavor:'Torta de Limão',description:'Farofa de biscoito, mousse de limão, chantininho e raspas de limão.',variants:[{name:'Travessa pequena',price:'R$ 40,00'},{name:'Travessa grande',price:'R$ 90,00'}]}], observations:'Pedido mínimo: 24h de antecedência.' },
+    { id:'minibolos', mensagemWpp:'Olá, eu desejo realizar uma encomenda de Pavê! 🍮', title:'Pavês', badge:'', shortDesc:'Deliciosos e irresistíveis', description:'Pavês deliciosos com combinações irresistíveis de sabores!', cardImage:'https://i.imgur.com/PbSOqNnm.png', images:['https://i.imgur.com/gFys2Mf.jpeg','https://i.imgur.com/UOl5OpH.jpeg','https://i.imgur.com/UDDC6Fv.jpeg','https://i.imgur.com/0UPtbAD.jpeg'], pricesLabel:'Preços e Sabores', prices:[{flavor:'Pavê trufado',description:'Biscoito de Maisena, com creme Belga, creme de chocolate gourmet e ganache.',variants:[{name:'Travessa pequena',price:'R$ 25,00'},{name:'Travessa média',price:'R$ 50,00'},{name:'Travessa grande',price:'R$ 70,00'}]},{flavor:'Pavê de bombom',description:'Biscoito de Maisena, com creme ninho gourmet, creme de chocolate 50% e bombons.',variants:[{name:'Travessa pequena',price:'R$ 30,00'},{name:'Travessa média',price:'R$ 60,00'},{name:'Travessa grande',price:'R$ 80,00'}]}], observations:'Pedido mínimo: 24h de antecedência.' }
+  ]
+};
+
+// ── CLOUDINARY CONFIG ──
+const CLOUDINARY_CLOUD = 'dcvhqnr1c';
+const CLOUDINARY_PRESET = 'edna-cakes';
+const CLOUDINARY_API_KEY = '391185955112779';
+
+async function uploadToCloudinary(file, folder = 'edna-cakes') {
+  const fd = new FormData();
+  fd.append('file', file);
+  fd.append('upload_preset', CLOUDINARY_PRESET);
+  fd.append('folder', folder);
+  // Note: api_key and transformation not sent — incompatible with unsigned preset
+  const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD}/image/upload`, {
+    method: 'POST', body: fd
+  });
+  if (!res.ok) {
+    const errText = await res.text();
+    console.error('[Cloudinary] Upload error:', res.status, errText);
+    throw new Error('Upload falhou (' + res.status + '): ' + errText.substring(0, 100));
+  }
+  const data = await res.json();
+  // Apply f_auto,q_auto via URL transformation for optimized delivery
+  return data.secure_url.replace('/upload/', '/upload/f_auto,q_auto/');
+}
+
+let appData = JSON.parse(JSON.stringify(DEFAULT));
+
+// ── FIRESTORE ──
+async function loadData() {
+  try {
+    const snap = await getDoc(DOCREF());
+    if (snap.exists()) {
+      const saved = snap.data();
+      // Load ALL fields — including especial, favicon, siteTitle
+      appData = {
+        logo:      saved.logo      || DEFAULT.logo,
+        favicon:   saved.favicon   || '',
+        siteTitle: saved.siteTitle || '',
+        contatos:  saved.contatos  || DEFAULT.contatos,
+        info:      saved.info      || DEFAULT.info,
+        products:  (saved.products && saved.products.length) ? saved.products : DEFAULT.products,
+        especial:  saved.especial  || {}
+      };
+      console.log('[Admin] Data loaded from Firestore. especial:', JSON.stringify(appData.especial).substring(0,100));
+    } else {
+      await setDoc(DOCREF(), DEFAULT, { merge: true });
+      appData = JSON.parse(JSON.stringify(DEFAULT));
+    }
+  } catch(e) {
+    console.error('loadData error:', e);
+    appData = JSON.parse(JSON.stringify(DEFAULT));
+    setTimeout(() => showToast('Aviso: usando dados padrão.', 'error'), 500);
+  }
+}
+
+// Real-time listener — keeps admin in sync if data changes elsewhere
+let _syncPaused = false; // pause sync while user is actively editing
+
+function startRealtimeSync() {
+  onSnapshot(DOCREF(), (snap) => {
+    if (!snap.exists()) return;
+    const saved = snap.data();
+    // Always update appData
+    appData.logo      = saved.logo      || DEFAULT.logo;
+    appData.favicon   = saved.favicon   || '';
+    appData.contatos  = saved.contatos  || DEFAULT.contatos;
+    appData.info      = saved.info      || DEFAULT.info;
+    appData.products  = (saved.products && saved.products.length) ? saved.products : DEFAULT.products;
+    appData.especial  = saved.especial  || {};
+    console.log('[Admin] Sync received. especial itens:', (appData.especial.itens||[]).length);
+    // Don't re-render if user is editing (paused) or if especial panel is active with edits
+    if (_syncPaused) return;
+    const activePanel = document.querySelector('.panel.active');
+    if (!activePanel) return;
+    const panelId = activePanel.id;
+    if (panelId === 'panel-cardapio')  renderProductList();
+    if (panelId === 'panel-logo')      renderLogoPanel();
+    if (panelId === 'panel-contatos')  renderContatosPanel();
+    if (panelId === 'panel-info')      renderInfoPanel();
+    // For especial panel: never auto-refresh while editing
+    if (panelId === 'panel-especial') {
+      // Only refresh if we have saved data and user hasn't added new items
+      const savedCount = (appData.especial?.itens || []).length;
+      const editCount = window.especialItens.length;
+      if (savedCount === editCount) renderEspecialPanel();
+    }
+  }, (err) => {
+    console.warn('[Admin] Realtime sync error:', err.code);
+  });
+}
+
+// Remove undefined/function values that break Firestore
+function cleanForFirestore(obj) {
+  return JSON.parse(JSON.stringify(obj, (key, val) => {
+    if (val === undefined || typeof val === 'function') return null;
+    return val;
+  }));
+}
+
+async function saveToFirestore(patch) {
+  setSaveStatus('saving');
+  try {
+    const clean = cleanForFirestore(patch);
+    console.log('[Admin] Saving to Firestore:', JSON.stringify(clean).substring(0, 200) + '...');
+    await setDoc(DOCREF(), clean, { merge: true });
+    // Deep merge especial field
+    Object.assign(appData, clean);
+    if (clean.especial) appData.especial = clean.especial;
+    setSaveStatus('saved');
+    console.log('[Admin] Save successful!');
+  } catch(e) {
+    console.error('[Admin] saveToFirestore FAILED:', e.code, e.message, e);
+    setSaveStatus('');
+    showToast('Erro ao salvar: ' + (e.code || e.message || 'sem conexão'), 'error');
+    throw e;
+  }
+}
+
+function setSaveStatus(s) {
+  const el = document.getElementById('saveStatus');
+  if (s==='saving') { el.className='save-status saving'; el.innerHTML='<span class="spinner-inline"></span> Salvando...'; }
+  else if (s==='saved') { el.className='save-status saved'; el.innerHTML='<svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Salvo'; setTimeout(()=>{el.innerHTML='';el.className='save-status';},3000); }
+  else { el.innerHTML=''; el.className='save-status'; }
+}
+
+// ── AUTH ──
+onAuthStateChanged(auth, async user => {
+  document.getElementById('loadingScreen').style.display = 'none';
+  if (user) {
+    document.getElementById('userEmail').textContent = user.email;
+    await loadData();
+    document.getElementById('adminApp').style.display = 'block';
+    initAdmin();
+    startRealtimeSync();
+  } else {
+    document.getElementById('loginScreen').style.display = 'flex';
+  }
+});
+
+window.doLogin = async function() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass  = document.getElementById('loginPass').value;
+  const btn   = document.getElementById('loginBtn');
+  const err   = document.getElementById('loginError');
+  err.style.display = 'none';
+  btn.disabled = true;
+  btn.innerHTML = '<span class="login-spinner"></span> Entrando...';
+  try {
+    await signInWithEmailAndPassword(auth, email, pass);
+  } catch(e) {
+    const msgs = { 'auth/invalid-credential':'E-mail ou senha incorretos.', 'auth/user-not-found':'Usuário não encontrado.', 'auth/wrong-password':'Senha incorreta.', 'auth/invalid-email':'E-mail inválido.', 'auth/too-many-requests':'Muitas tentativas. Aguarde.' };
+    err.textContent = msgs[e.code] || 'Erro ao entrar. Tente novamente.';
+    err.style.display = 'block';
+    btn.disabled = false;
+    btn.innerHTML = 'Entrar';
+  }
+};
+window.doLogout = async function() { await signOut(auth); document.getElementById('adminApp').style.display='none'; };
+document.getElementById('loginPass').addEventListener('keydown', e => { if(e.key==='Enter') window.doLogin(); });
+document.getElementById('loginEmail').addEventListener('keydown', e => { if(e.key==='Enter') document.getElementById('loginPass').focus(); });
+
+// ── INIT ──
+function initAdmin() { renderProductList(); renderLogoPanel(); renderContatosPanel(); renderInfoPanel(); renderEspecialPanel(); }
+
+// ── NAV ──
+const titles = { cardapio:'Cardápio', logo:'Logo da Marca', contatos:'Contatos', info:'Informações', especial:'Cardápio Especial' };
+window.showPanel = function(name, el) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  if(el) el.classList.add('active');
+  document.getElementById('topbarTitle').textContent = titles[name];
+  closeSidebar();
+};
+window.openSidebar  = ()=>{ document.getElementById('sidebar').classList.add('open'); document.getElementById('sidebarOverlay').classList.add('open'); };
+window.closeSidebar = ()=>{ document.getElementById('sidebar').classList.remove('open'); document.getElementById('sidebarOverlay').classList.remove('open'); };
+
+// ── PRODUCTS ──
+function renderProductList() {
+  const c = document.getElementById('productListContainer');
+  if (!appData.products.length) { c.innerHTML='<div class="empty-state">Nenhum item. Clique em "Novo item".</div>'; return; }
+  c.innerHTML = appData.products.map((p,i)=>`
+    <div class="product-list-item" draggable="true" data-index="${i}">
+      <div class="drag-handle" title="Arrastar para reordenar">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="9" cy="5" r="1" fill="currentColor"/><circle cx="9" cy="12" r="1" fill="currentColor"/><circle cx="9" cy="19" r="1" fill="currentColor"/><circle cx="15" cy="5" r="1" fill="currentColor"/><circle cx="15" cy="12" r="1" fill="currentColor"/><circle cx="15" cy="19" r="1" fill="currentColor"/></svg>
+      </div>
+      <img class="product-thumb" src="${p.cardImage||''}" alt="${p.title}" onerror="this.style.background='var(--rose-pale)';this.src=''">
+      <div class="product-info">
+        <h4>${p.title} ${p.badge?`<span class="badge badge-rose">${p.badge}</span>`:''}</h4>
+        <p>${p.description||''}</p>
+      </div>
+      <div class="product-actions">
+        <button class="btn btn-secondary btn-sm" onclick="openEditProduct(${i})">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="width:13px;height:13px"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          Editar
+        </button>
+        <button class="btn btn-danger btn-sm" onclick="confirmDeleteProduct(${i})">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="width:13px;height:13px"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+        </button>
+      </div>
+    </div>`).join('');
+  initDragSort();
+}
+
+// ── DRAG TO REORDER ──
+let _dragIdx = null;
+
+function initDragSort() {
+  const container = document.getElementById('productListContainer');
+  const items = container.querySelectorAll('.product-list-item');
+
+  items.forEach(item => {
+    item.addEventListener('dragstart', e => {
+      _dragIdx = parseInt(item.dataset.index);
+      item.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+    });
+    item.addEventListener('dragend', () => {
+      item.classList.remove('dragging');
+      container.querySelectorAll('.product-list-item').forEach(i => i.classList.remove('drag-over'));
+    });
+    item.addEventListener('dragover', e => {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      container.querySelectorAll('.product-list-item').forEach(i => i.classList.remove('drag-over'));
+      item.classList.add('drag-over');
+    });
+    item.addEventListener('drop', async e => {
+      e.preventDefault();
+      const dropIdx = parseInt(item.dataset.index);
+      if (_dragIdx === null || _dragIdx === dropIdx) return;
+      // Reorder
+      const moved = appData.products.splice(_dragIdx, 1)[0];
+      appData.products.splice(dropIdx, 0, moved);
+      _dragIdx = null;
+      renderProductList();
+      // Save new order
+      await saveToFirestore({ products: appData.products });
+      showToast('Ordem salva! ✓', 'success');
+    });
+  });
+}
+
+// Expose to window so inline oninput handlers can access them
+window.editPrices = [];
+window.editDoughs = [];
+window.editFillings = [];
+let editIdx=null, editImgs=[];
+// Use window.editPrices etc throughout
+Object.defineProperty(window, 'editPricesList', { get: () => window.editPrices });
+
+window.openEditProduct = function(i) {
+  editIdx=i; const p=appData.products[i];
+  document.getElementById('editPanelTitle').textContent='Editar: '+p.title;
+  renderEditForm(p);
+  document.getElementById('editProductPanel').classList.add('open');
+  document.getElementById('panelOverlay').classList.add('open');
+};
+window.openNewProduct = function() {
+  editIdx=null;
+  renderEditForm({id:'',title:'',badge:'',shortDesc:'',description:'',cardImage:'',images:[],pricesLabel:'Preços e Sabores',prices:[],doughs:[],fillings:[],observations:''});
+  document.getElementById('editPanelTitle').textContent='Novo item';
+  document.getElementById('editProductPanel').classList.add('open');
+  document.getElementById('panelOverlay').classList.add('open');
+};
+window.closeEditPanel = function() {
+  document.getElementById('editProductPanel').classList.remove('open');
+  document.getElementById('panelOverlay').classList.remove('open');
+  editIdx=null;
+};
+
+function renderEditForm(p) {
+  editImgs=[...(p.images||[])]; window.editPrices=[...(p.prices||[])]; window.editDoughs=[...(p.doughs||[])]; window.editFillings=[...(p.fillings||[])]; window.editAdditionals=[...(p.additionals||[])];
+  document.getElementById('editPanelBody').innerHTML=`
+    <div class="grid-2">
+      <div class="field"><label>Nome do item</label><input type="text" id="ef_title" value="${esc(p.title)}" placeholder="Ex: Naked Cake"></div>
+      <div class="field"><label>Badge (opcional)</label><input type="text" id="ef_badge" value="${esc(p.badge||'')}" placeholder="Ex: Popular"></div>
+    </div>
+    <div class="field"><label>Descrição curta (card)</label><input type="text" id="ef_shortdesc" value="${esc(p.shortDesc||'')}" placeholder="Ex: Elegantes e personalizáveis"></div>
+    <div class="field"><label>Descrição completa (modal)</label><textarea id="ef_description" rows="3">${esc(p.description)}</textarea></div>
+    <div class="field">
+      <label>Foto do card (miniatura)</label>
+      <div class="photo-upload-row">
+        <div class="photo-upload-area">
+          <input type="file" id="ef_cardImgFile" accept="image/*" onchange="handleCardImgUpload(event)">
+          <label for="ef_cardImgFile" class="photo-upload-label">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <strong>Upload da foto</strong><span>Clique para selecionar</span>
+          </label>
+          <input type="url" id="ef_cardImage" value="${esc(p.cardImage||'')}" placeholder="Ou cole URL aqui" style="margin-top:.5rem;">
+        </div>
+        <div class="photo-size-hint"><strong>📐 Tamanho ideal</strong><p>• <b>600 × 400 px</b><br>• Proporção 3:2<br>• JPG ou WebP<br>• Máx. 300 KB</p></div>
+      </div>
+      ${p.cardImage?`<img src="${esc(p.cardImage)}" id="ef_cardPreview" style="height:56px;border-radius:8px;margin-top:.5rem;border:2px solid var(--rose-light);object-fit:cover;">`:'<div id="ef_cardPreview"></div>'}
+    </div>
+    <hr class="divider">
+    <div class="field">
+      <label>Fotos da galeria (modal)</label>
+      <div class="photo-upload-row">
+        <div class="photo-upload-area">
+          <input type="file" id="ef_galleryFiles" accept="image/*" multiple onchange="handleGalleryUpload(event)">
+          <label for="ef_galleryFiles" class="photo-upload-label">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <strong>Upload de fotos</strong><span>Pode selecionar várias</span>
+          </label>
+          <input type="url" id="ef_galleryUrlAdd" placeholder="Ou cole URL e pressione Enter" style="margin-top:.5rem;" onkeydown="if(event.key==='Enter'){addGalleryUrl();event.preventDefault();}">
+          <button class="btn btn-secondary btn-sm" style="margin-top:.4rem;" onclick="addGalleryUrl()">+ Adicionar URL</button>
+        </div>
+        <div class="photo-size-hint"><strong>📐 Tamanho ideal</strong><p>• <b>800 × 1100 px</b><br>• Proporção retrato 3:4<br>• JPG ou WebP<br>• Máx. 500 KB cada</p></div>
+      </div>
+      <div class="photo-preview-wrap" id="ef_galleryPreviews"></div>
+    </div>
+    <hr class="divider">
+    <div class="field"><label>Rótulo da seção de preços</label><input type="text" id="ef_pricesLabel" value="${esc(p.pricesLabel||'Preços e Sabores')}"></div>
+    <div class="field">
+      <label>Sabores / Preços</label>
+      <p style="font-size:.78rem;color:var(--text-muted);margin-bottom:.6rem;">Para cada sabor, você pode adicionar um preço simples <b>ou</b> variantes (ex: Travessa pequena / grande).</p>
+      <div id="ef_pricesContainer"></div>
+      <div class="add-btn-row" style="gap:.5rem;">
+        <button class="btn btn-secondary btn-sm" onclick="addPriceRow('simple')">
+          <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" style="width:12px;height:12px"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          + Sabor simples
+        </button>
+        <button class="btn btn-secondary btn-sm" onclick="addPriceRow('variant')">
+          <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" style="width:12px;height:12px"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          + Sabor com tamanhos
+        </button>
+      </div>
+    </div>
+    <div class="field">
+      <label>Massas disponíveis <span style="font-weight:400;color:var(--text-muted)">(opcional)</span></label>
+      <div class="tags-editor" id="ef_doughsTags"></div>
+      <div class="tag-add-row"><input type="text" id="ef_doughInput" placeholder="Ex: Baunilha" onkeydown="if(event.key==='Enter'){addTag('doughs');event.preventDefault();}"><button class="btn btn-secondary btn-sm" onclick="addTag('doughs')">+</button></div>
+    </div>
+    <div class="field">
+      <label>Recheios disponíveis <span style="font-weight:400;color:var(--text-muted)">(opcional)</span></label>
+      <div class="tags-editor" id="ef_fillingsTags"></div>
+      <div class="tag-add-row"><input type="text" id="ef_fillingsInput" placeholder="Ex: Ninho gourmet" onkeydown="if(event.key==='Enter'){addTag('fillings');event.preventDefault();}"><button class="btn btn-secondary btn-sm" onclick="addTag('fillings')">+</button></div>
+    </div>
+    <div class="field">
+      <label>Adicionais <span style="font-weight:400;color:var(--text-muted)">(opcional)</span></label>
+      <div id="ef_additionalsContainer"></div>
+      <div class="add-btn-row">
+        <button class="btn btn-secondary btn-sm" onclick="addAdditionalRow()">
+          <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" style="width:12px;height:12px"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Adicionar adicional
+        </button>
+      </div>
+    </div>
+
+    <div class="field"><label>Observações</label><textarea id="ef_observations" rows="2">${esc(p.observations||'')}</textarea></div>
+
+    <div class="field">
+      <label>💬 Mensagem do WhatsApp</label>
+      <textarea id="ef_mensagemWpp" rows="2" placeholder="Ex: Olá, eu desejo realizar uma encomenda de Bolo Naked Cake! 🎂">${esc(p.mensagemWpp||'')}</textarea>
+      <p style="font-size:.75rem;color:var(--text-muted);margin-top:.3rem;">Esta mensagem aparece pré-preenchida quando o cliente clica em "Fazer encomenda pelo WhatsApp". Se deixar vazio, usa a mensagem padrão.</p>
+    </div>
+
+    <hr class="divider">
+    <div style="display:flex;gap:.75rem;justify-content:flex-end;">
+      <button class="btn btn-secondary" onclick="closeEditPanel()">Cancelar</button>
+      <button class="btn btn-primary" id="saveProductBtn" onclick="saveProduct()">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/></svg>
+        Salvar item
+      </button>
+    </div>`;
+  renderGalleryPreviews(); renderPriceRows(); renderTags('doughs'); renderTags('fillings'); renderAdditionalRows();
+  document.getElementById('ef_cardImage').addEventListener('input', function() {
+    const prev=document.getElementById('ef_cardPreview');
+    if(prev&&this.value){prev.src=this.value;prev.style.display='block';}
+  });
+}
+
+window.handleGalleryUpload = async function(e) {
+  const files = Array.from(e.target.files);
+  if (!files.length) return;
+  const label = document.querySelector('label[for="ef_galleryFiles"]');
+  if (label) label.innerHTML = '<span class="spinner-inline"></span><span style="font-size:.8rem;color:var(--text-muted)">Enviando '+files.length+' foto(s)...</span>';
+  try {
+    for (const f of files) {
+      const url = await uploadToCloudinary(f, 'edna-cakes/galeria');
+      editImgs.push(url);
+      renderGalleryPreviews();
+    }
+    showToast(files.length + ' foto(s) enviada(s) com sucesso! ✓', 'success');
+  } catch(err) {
+    showToast('Erro no upload: ' + err.message, 'error');
+  } finally {
+    if (label) label.innerHTML = '<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><strong>Upload de fotos</strong><span>Pode selecionar várias</span>';
+  }
+};
+window.addGalleryUrl = function() {
+  const i=document.getElementById('ef_galleryUrlAdd');
+  if(i&&i.value.trim()){editImgs.push(i.value.trim());i.value='';renderGalleryPreviews();}
+};
+window.removeGalleryImg = function(i) { editImgs.splice(i,1); renderGalleryPreviews(); };
+function renderGalleryPreviews() {
+  const w=document.getElementById('ef_galleryPreviews'); if(!w) return;
+  w.innerHTML=editImgs.map((u,i)=>`<div class="photo-preview-item"><img src="${u}" onerror="this.style.background='var(--rose-pale)'"><button class="remove-photo" onclick="removeGalleryImg(${i})">✕</button></div>`).join('');
+}
+window.handleCardImgUpload = async function(e) {
+  const f=e.target.files[0]; if(!f) return;
+  const label = document.querySelector('label[for="ef_cardImgFile"]');
+  if (label) label.innerHTML = '<span class="spinner-inline"></span><span style="font-size:.8rem;color:var(--text-muted)">Enviando...</span>';
+  try {
+    const url = await uploadToCloudinary(f, 'edna-cakes/cards');
+    document.getElementById('ef_cardImage').value = url;
+    const prev = document.getElementById('ef_cardPreview');
+    if (prev) { prev.src = url; prev.style.display = 'block'; }
+    showToast('Foto do card enviada! ✓', 'success');
+  } catch(err) {
+    showToast('Erro no upload: ' + err.message, 'error');
+  } finally {
+    if (label) label.innerHTML = '<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><strong>Upload da foto</strong><span>Clique para selecionar</span>';
+  }
+};
+window.addPriceRow = function(type) {
+  if (type === 'variant') {
+    window.editPrices.push({ flavor:'', description:'', variants:[{name:'Travessa pequena',price:''},{name:'Travessa grande',price:''}] });
+  } else {
+    window.editPrices.push({ flavor:'', price:'' });
+  }
+  renderPriceRows();
+};
+window.removePriceRow = function(i) { window.editPrices.splice(i,1); renderPriceRows(); };
+window.addVariant = function(i) { if (!window.editPrices[i].variants) window.editPrices[i].variants=[]; window.editPrices[i].variants.push({name:'',price:''}); renderPriceRows(); };
+window.removeVariant = function(pi, vi) { window.editPrices[pi].variants.splice(vi,1); renderPriceRows(); };
+
+function renderPriceRows() {
+  const c=document.getElementById('ef_pricesContainer'); if(!c) return;
+  c.innerHTML = window.editPrices.map((p,i) => {
+    if (p.variants) {
+      // Variant-style price row
+      const variantRows = p.variants.map((v,vi) => `
+        <div class="price-row" style="margin-top:.35rem;padding-left:1rem;">
+          <input type="text" value="${esc(v.name)}" placeholder="Ex: Travessa pequena" oninput="window.editPrices[${i}].variants[${vi}].name=this.value">
+          <input type="text" value="${esc(v.price)}" placeholder="Preço" style="max-width:120px;" oninput="window.editPrices[${i}].variants[${vi}].price=this.value">
+          <button class="btn btn-danger btn-sm" onclick="removeVariant(${i},${vi})">✕</button>
+        </div>`).join('');
+      return `<div style="background:var(--rose-pale);border:1px solid rgba(232,96,122,.15);border-radius:12px;padding:.85rem;margin-bottom:.6rem;">
+        <div class="price-row">
+          <input type="text" value="${esc(p.flavor)}" placeholder="Nome do sabor (ex: Bannofe)" style="font-weight:600;" oninput="window.editPrices[${i}].flavor=this.value">
+          <button class="btn btn-danger btn-sm" onclick="removePriceRow(${i})">✕</button>
+        </div>
+        <div class="field" style="margin:.5rem 0 .3rem;">
+          <input type="text" value="${esc(p.description||'')}" placeholder="Descrição (ex: Farofa de biscoito, doce de leite...)" oninput="window.editPrices[${i}].description=this.value">
+        </div>
+        <div style="font-size:.75rem;color:var(--text-muted);margin:.4rem 0 .2rem .2rem;">Tamanhos / Preços:</div>
+        ${variantRows}
+        <button class="btn btn-secondary btn-sm" style="margin-top:.4rem;" onclick="addVariant(${i})">+ Tamanho</button>
+      </div>`;
+    } else {
+      return `<div class="price-row">
+        <input type="text" value="${esc(p.flavor)}" placeholder="Sabor / Nome" oninput="window.editPrices[${i}].flavor=this.value">
+        <input type="text" value="${esc(p.price||'')}" placeholder="Preço" style="max-width:130px;" oninput="window.editPrices[${i}].price=this.value">
+        <button class="btn btn-danger btn-sm" onclick="removePriceRow(${i})">✕</button>
+      </div>`;
+    }
+  }).join('');
+}
+window.editAdditionals = [];
+window.addAdditionalRow = function() { window.editAdditionals.push({name:'',price:''}); renderAdditionalRows(); };
+window.removeAdditionalRow = function(i) { window.editAdditionals.splice(i,1); renderAdditionalRows(); };
+function renderAdditionalRows() {
+  const c = document.getElementById('ef_additionalsContainer'); if(!c) return;
+  c.innerHTML = window.editAdditionals.map((a,i) => `
+    <div class="price-row">
+      <input type="text" value="${esc(a.name)}" placeholder="Nome (ex: Morango)" oninput="window.editAdditionals[${i}].name=this.value">
+      <input type="text" value="${esc(a.price)}" placeholder="Preço (ex: a partir de R$ 7,00)" oninput="window.editAdditionals[${i}].price=this.value">
+      <button class="btn btn-danger btn-sm" onclick="removeAdditionalRow(${i})">✕</button>
+    </div>`).join('');
+}
+window.addTag = function(type) {
+  const id=type==='doughs'?'ef_doughInput':'ef_fillingsInput';
+  const input=document.getElementById(id); if(!input||!input.value.trim()) return;
+  if(type==='doughs') window.editDoughs.push(input.value.trim()); else window.editFillings.push(input.value.trim());
+  input.value=''; renderTags(type);
+};
+window.removeTag = function(type,i) {
+  if(type==='doughs') window.editDoughs.splice(i,1); else window.editFillings.splice(i,1); renderTags(type);
+};
+function renderTags(type) {
+  const arr=type==='doughs'?window.editDoughs:window.editFillings;
+  const el=document.getElementById(`ef_${type}Tags`); if(!el) return;
+  el.innerHTML=arr.map((t,i)=>`<span class="tag-pill">${esc(t)} <button onclick="removeTag('${type}',${i})">✕</button></span>`).join('');
+}
+window.saveProduct = async function() {
+  const title=document.getElementById('ef_title').value.trim();
+  if(!title){showToast('Preencha o nome do item','error');return;}
+  const btn=document.getElementById('saveProductBtn');
+  btn.disabled=true; btn.innerHTML='<span class="spinner-inline"></span> Salvando...';
+  const pd={
+    id: editIdx!==null?appData.products[editIdx].id:'item_'+Date.now(),
+    title, badge:document.getElementById('ef_badge').value.trim(),
+    shortDesc:document.getElementById('ef_shortdesc').value.trim(),
+    description:document.getElementById('ef_description').value.trim(),
+    cardImage:document.getElementById('ef_cardImage').value.trim(),
+    images:[...editImgs],
+    pricesLabel:document.getElementById('ef_pricesLabel').value.trim()||'Preços e Sabores',
+    prices:window.editPrices.filter(p=>p.flavor),
+    doughs:[...window.editDoughs], fillings:[...window.editFillings],
+    observations:document.getElementById('ef_observations').value.trim(),
+    additionals: window.editAdditionals.filter(a=>a.name),
+    mensagemWpp:document.getElementById('ef_mensagemWpp').value.trim()
+  };
+  if(editIdx!==null) appData.products[editIdx]=pd; else appData.products.push(pd);
+  try {
+    await saveToFirestore({products:appData.products});
+    renderProductList(); closeEditPanel(); showToast('Item salvo! ✓','success');
+  } catch(e) { btn.disabled=false; btn.innerHTML='Salvar item'; }
+};
+window.confirmDeleteProduct = function(i) {
+  document.getElementById('confirmTitle').textContent='Excluir item';
+  document.getElementById('confirmText').textContent=`Excluir "${appData.products[i].title}"? Esta ação não pode ser desfeita.`;
+  document.getElementById('confirmOkBtn').onclick=async()=>{
+    appData.products.splice(i,1);
+    await saveToFirestore({products:appData.products});
+    renderProductList(); closeConfirm(); showToast('Item excluído','success');
+  };
+  document.getElementById('confirmOverlay').classList.add('open');
+};
+
+// ── LOGO ──
+function renderLogoPanel() {
+  const el=document.getElementById('currentLogoPreview');
+  if(el) el.src=appData.logo||DEFAULT.logo;
+  const fv=document.getElementById('currentFaviconPreview');
+  if(fv) fv.src=appData.favicon||appData.logo||DEFAULT.logo;
+}
+window.handleFaviconUpload = async function(e) {
+  const f=e.target.files[0]; if(!f) return;
+  const label=document.querySelector('label[for="faviconFileInput"]');
+  if(label) label.innerHTML='<span class="spinner-inline"></span><span style="font-size:.8rem;color:var(--text-muted)">Enviando...</span>';
+  try {
+    const url=await uploadToCloudinary(f,'edna-cakes/favicon');
+    document.getElementById('faviconNewImg').src=url;
+    document.getElementById('faviconNewPreview').style.display='block';
+    document.getElementById('faviconUrlInput').value=url;
+    showToast('Favicon enviado! ✓','success');
+  } catch(err) { showToast('Erro: '+err.message,'error'); }
+  finally {
+    if(label) label.innerHTML='<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><strong>Clique para fazer upload</strong><span>PNG ou ICO</span>';
+  }
+};
+window.saveFavicon = async function() {
+  const url=document.getElementById('faviconUrlInput').value.trim();
+  if(!url){showToast('Selecione ou cole a URL do favicon','error');return;}
+  appData.favicon=url;
+  await saveToFirestore({favicon:url});
+  const fv=document.getElementById('currentFaviconPreview');
+  if(fv) fv.src=url;
+  showToast('Favicon salvo! ✓','success');
+};
+window.handleLogoUpload = async function(e) {
+  const f=e.target.files[0]; if(!f) return;
+  const label = document.querySelector('label[for="logoFileInput"]');
+  if (label) label.innerHTML = '<span class="spinner-inline"></span><span style="font-size:.8rem;color:var(--text-muted)">Enviando logo...</span>';
+  try {
+    const url = await uploadToCloudinary(f, 'edna-cakes/logo');
+    document.getElementById('logoNewImg').src = url;
+    document.getElementById('logoNewPreview').style.display = 'block';
+    document.getElementById('logoUrlInput').value = url;
+    showToast('Logo enviado com sucesso! ✓', 'success');
+  } catch(err) {
+    showToast('Erro no upload: ' + err.message, 'error');
+  } finally {
+    if (label) label.innerHTML = '<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><strong>Clique para fazer upload</strong><span>PNG ou JPG transparente</span>';
+  }
+};
+window.saveLogo = async function() {
+  const url=document.getElementById('logoUrlInput').value.trim();
+  if(!url){showToast('Selecione ou cole a URL do logo','error');return;}
+  appData.logo=url;
+  await saveToFirestore({logo:url});
+  renderLogoPanel(); showToast('Logo salvo! ✓','success');
+};
+
+// ── CONTATOS ──
+function renderContatosPanel() {
+  const c=appData.contatos||DEFAULT.contatos;
+  document.getElementById('contactWpp').value=c.wppNumber||'';
+  document.getElementById('contactWppDisplay').value=c.wppDisplay||'';
+  document.getElementById('contactIg').value=c.instagram||'';
+}
+window.saveContatos = async function() {
+  appData.contatos={wppNumber:document.getElementById('contactWpp').value.trim(),wppDisplay:document.getElementById('contactWppDisplay').value.trim(),instagram:document.getElementById('contactIg').value.trim()};
+  await saveToFirestore({contatos:appData.contatos});
+  showToast('Contatos salvos! ✓','success');
+};
+
+// ── INFO ──
+function renderInfoPanel() {
+  const c=document.getElementById('infoItemsContainer');
+  // Expose info array to window so oninput can access it
+  window._adminInfo = appData.info || [];
+  c.innerHTML=window._adminInfo.map((item,i)=>`<div class="price-row"><input type="text" value="${esc(item)}" placeholder="Ex: Encomenda com 50% de entrada" oninput="window._adminInfo[${i}]=this.value;appData.info=window._adminInfo;"><button class="btn btn-danger btn-sm" onclick="removeInfoItem(${i})">✕</button></div>`).join('');
+}
+window.addInfoItem = function() {
+  if(!appData.info) appData.info=[];
+  appData.info.push('');
+  window._adminInfo = appData.info;
+  renderInfoPanel();
+  const rows=document.querySelectorAll('#infoItemsContainer .price-row input');
+  if(rows.length) rows[rows.length-1].focus();
+};
+window.removeInfoItem = function(i) { appData.info.splice(i,1); window._adminInfo=appData.info; renderInfoPanel(); };
+window.saveInfo = async function() {
+  appData.info=(appData.info||[]).filter(i=>i.trim());
+  await saveToFirestore({info:appData.info});
+  renderInfoPanel(); showToast('Informações salvas! ✓','success');
+};
+
+// ── CONFIRM / TOAST / UTILS ──
+window.confirmResetDefaults = function() {
+  document.getElementById('confirmTitle').textContent = 'Restaurar dados padrão';
+  document.getElementById('confirmText').textContent = 'Isso vai sobrescrever todos os itens do cardápio com os dados originais. Tem certeza?';
+  document.getElementById('confirmOkBtn').textContent = 'Restaurar';
+  document.getElementById('confirmOkBtn').onclick = async () => {
+    appData.products = JSON.parse(JSON.stringify(DEFAULT.products));
+    try {
+      await saveToFirestore({ products: appData.products });
+      renderProductList();
+      closeConfirm();
+      showToast('Dados restaurados com sucesso! ✓', 'success');
+    } catch(e) {
+      closeConfirm();
+    }
+  };
+  document.getElementById('confirmOverlay').classList.add('open');
+};
+window.closeConfirm = ()=>document.getElementById('confirmOverlay').classList.remove('open');
+let toastTimer;
+window.showToast = function(msg,type='success') {
+  const t=document.getElementById('toast'),ic=document.getElementById('toastIcon');
+  document.getElementById('toastMsg').textContent=msg;
+  t.className='toast show '+type;
+  ic.innerHTML=type==='success'?'<polyline points="20 6 9 17 4 12"/>':'<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>';
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),3500);
+};
+window.esc = s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){window.closeEditPanel();window.closeConfirm();}});
+
+// ── ESPECIAL ──
+window.especialItens = [];
+
+const COR_MAP = {
+  rose:   { bg:'linear-gradient(135deg,#e8607a,#c94060)', text:'#fff', accent:'#fdf0f2' },
+  gold:   { bg:'linear-gradient(135deg,#c8975a,#a0722a)', text:'#fff', accent:'#fef9f0' },
+  green:  { bg:'linear-gradient(135deg,#16a34a,#15803d)', text:'#fff', accent:'#f0fdf4' },
+  purple: { bg:'linear-gradient(135deg,#7c3aed,#5b21b6)', text:'#fff', accent:'#f5f3ff' },
+  red:    { bg:'linear-gradient(135deg,#dc2626,#b91c1c)', text:'#fff', accent:'#fef2f2' }
+};
+
+function renderEspecialPanel() {
+  const e = appData.especial || {};
+  document.getElementById('especialAtivo').checked = !!e.ativo;
+  document.getElementById('especialToggleLabel').textContent = e.ativo ? 'Ativado' : 'Desativado';
+  document.getElementById('especialToggleLabel').style.color = e.ativo ? 'var(--rose)' : 'var(--text-muted)';
+  document.getElementById('especialTitulo').value = e.titulo || '';
+  document.getElementById('especialDesc').value = e.descricao || '';
+  document.getElementById('especialValidade').value = e.validade || '';
+  const mwpp = document.getElementById('especialMensagemWpp');
+  if (mwpp) mwpp.value = e.mensagemWpp || '';
+  const obs = document.getElementById('especialObservacoes');
+  if (obs) obs.value = e.observacoes || '';
+  const vel = document.getElementById('especialVelocidade'); if (vel) vel.value = e.velocidade || 5;
+  if (window.previewObs) previewObs();
+  // Set color radio
+  const cor = e.cor || 'rose';
+  const radio = document.querySelector(`input[name="especial_cor"][value="${cor}"]`);
+  if (radio) radio.checked = true;
+  window.especialItens = JSON.parse(JSON.stringify(e.itens || []));
+  renderEspecialItens();
+}
+
+window.toggleEspecial = function(checked) {
+  document.getElementById('especialToggleLabel').textContent = checked ? 'Ativado' : 'Desativado';
+  document.getElementById('especialToggleLabel').style.color = checked ? 'var(--rose)' : 'var(--text-muted)';
+};
+
+window.selectCor = function(cor) {
+  const radio = document.querySelector(`input[name="especial_cor"][value="${cor}"]`);
+  if (radio) radio.checked = true;
+};
+
+// Global setters — work from both module and inline HTML contexts
+window.setEspItem = function(i, field, val) {
+  if (window.especialItens[i]) window.especialItens[i][field] = val;
+};
+window.setEspVariant = function(i, vi, field, val) {
+  if (window.especialItens[i] && window.especialItens[i].variants && window.especialItens[i].variants[vi]) {
+    window.especialItens[i].variants[vi][field] = val;
+  }
+};
+
+window.removeEspecialFoto = function(i) {
+  window.especialItens[i].foto = '';
+  _syncPaused = true;
+  renderEspecialItens();
+};
+
+window.addEspecialRecheio = function(i) {
+  const input = document.getElementById('esp_recheio_input_' + i);
+  if (!input || !input.value.trim()) return;
+  if (!window.especialItens[i].recheios) window.especialItens[i].recheios = [];
+  window.especialItens[i].recheios.push(input.value.trim());
+  input.value = '';
+  _syncPaused = true;
+  renderEspecialItens();
+};
+window.removeEspecialRecheio = function(i, fi) {
+  window.especialItens[i].recheios.splice(fi, 1);
+  _syncPaused = true;
+  renderEspecialItens();
+};
+
+window.addEspecialItem = function(type) {
+  if (type === 'variant') {
+    window.especialItens.push({ nome:'', descricao:'', foto:'', variants:[{name:'',price:''},{name:'',price:''}] });
+  } else {
+    window.especialItens.push({ nome:'', descricao:'', foto:'', preco:'' });
+  }
+  _syncPaused = true; // pause auto-refresh while user is editing
+  renderEspecialItens();
+  setTimeout(() => {
+    const cards = document.querySelectorAll('.especial-item-card');
+    if (cards.length) cards[cards.length-1].querySelector('input')?.focus();
+  }, 50);
+};
+
+window.removeEspecialItem = function(i) {
+  window.especialItens.splice(i, 1);
+  renderEspecialItens();
+};
+
+window.addEspecialVariant = function(i) {
+  if (!window.especialItens[i].variants) window.especialItens[i].variants = [];
+  window.especialItens[i].variants.push({name: '', price: ''});
+  renderEspecialItens();
+};
+
+window.removeEspecialVariant = function(i, vi) {
+  window.especialItens[i].variants.splice(vi, 1);
+  renderEspecialItens();
+};
+
+window.handleEspecialItemPhoto = async function(i, input) {
+  const files = Array.from(input.files); if (!files.length) return;
+  const label = document.getElementById('especial_foto_label_' + i);
+  if (label) label.innerHTML = '<span class="spinner-inline"></span> Enviando...';
+  try {
+    for (const file of files) {
+      const url = await uploadToCloudinary(file, 'edna-cakes/especial');
+      if (!window.especialItens[i].fotos) window.especialItens[i].fotos = [];
+      // Legacy: migrate single foto to fotos array
+      if (window.especialItens[i].foto) {
+        window.especialItens[i].fotos.unshift(window.especialItens[i].foto);
+        window.especialItens[i].foto = '';
+      }
+      window.especialItens[i].fotos.push(url);
+    }
+    _syncPaused = true;
+    renderEspecialItens();
+    showToast(files.length + ' foto(s) enviada(s)! ✓', 'success');
+  } catch(err) {
+    showToast('Erro no upload: ' + err.message, 'error');
+  } finally {
+    if (label) label.innerHTML = '📷 Adicionar fotos';
+  }
+};
+
+window.removeEspecialItemFoto = function(i, fi) {
+  if (!window.especialItens[i].fotos) return;
+  window.especialItens[i].fotos.splice(fi, 1);
+  _syncPaused = true;
+  renderEspecialItens();
+};
+
+function renderEspecialItens() {
+  const c = document.getElementById('especialItensContainer');
+  if (!c) return;
+  if (!window.especialItens.length) {
+    c.innerHTML = '<div class="empty-state" style="padding:1.5rem;">Nenhum item. Use os botões acima para adicionar.</div>';
+    return;
+  }
+  c.innerHTML = window.especialItens.map((item, i) => {
+    // Merge legacy foto into fotos array
+    const fotos = item.fotos && item.fotos.length ? item.fotos : (item.foto ? [item.foto] : []);
+    const fotosPreviews = fotos.map((url, fi) => `
+      <div class="photo-preview-item">
+        <img src="${esc(url)}" onerror="this.style.background='var(--rose-pale)'">
+        <button class="remove-photo" onclick="removeEspecialItemFoto(${i},${fi})">✕</button>
+      </div>`).join('');
+    const photoBlock = `
+      <div style="background:var(--rose-pale);border:1.5px dashed rgba(232,96,122,.3);border-radius:10px;padding:.75rem;margin-bottom:.75rem;">
+        <div style="display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;margin-bottom:${fotos.length?'.6rem':'0'};">
+          <input type="file" id="especial_foto_input_${i}" accept="image/*" multiple style="display:none;" onchange="handleEspecialItemPhoto(${i},this)">
+          <label id="especial_foto_label_${i}" for="especial_foto_input_${i}" class="btn btn-secondary btn-sm" style="cursor:pointer;display:inline-flex;">
+            📷 Adicionar fotos
+          </label>
+          <span style="font-size:.72rem;color:var(--text-muted);">Pode selecionar várias</span>
+        </div>
+        ${fotos.length ? `<div class="photo-preview-wrap">${fotosPreviews}</div>` : ''}
+        <div style="margin-top:.5rem;font-size:.72rem;color:var(--text-muted);line-height:1.5;">
+          📐 <b>Tamanho ideal: 600 × 400 px</b> · JPG ou WebP · Máx. 300 KB cada
+        </div>
+      </div>`;
+
+    if (item.variants) {
+      // Variant style
+      const variantRows = item.variants.map((v, vi) => `
+        <div class="price-row" style="margin-top:.35rem;padding-left:1rem;">
+          <input type="text" value="${esc(v.name)}" placeholder="Ex: Travessa pequena" oninput="setEspVariant(${i},${vi},'name',this.value)">
+          <input type="text" value="${esc(v.price)}" placeholder="Preço" style="max-width:120px;" oninput="setEspVariant(${i},${vi},'price',this.value)">
+          <button class="btn btn-danger btn-sm" onclick="removeEspecialVariant(${i},${vi})">✕</button>
+        </div>`).join('');
+      const fillingsTagsVariant = (item.recheios||[]).map((f,fi)=>
+        `<span class="tag-pill">${esc(f)} <button onclick="removeEspecialRecheio(${i},${fi})">✕</button></span>`).join('');
+      return `<div class="especial-item-card">
+        ${photoBlock}
+        <div class="price-row" style="margin-bottom:.5rem;">
+          <input type="text" value="${esc(item.nome)}" placeholder="Nome do produto (ex: Panetone Trufado 🎄)" style="font-weight:600;" oninput="setEspItem(${i},'nome',this.value)">
+          <button class="btn btn-danger btn-sm" onclick="removeEspecialItem(${i})">✕</button>
+        </div>
+        <input type="text" value="${esc(item.descricao||'')}" placeholder="Descrição (ex: Recheado com brigadeiro gourmet)" oninput="setEspItem(${i},'descricao',this.value)" style="width:100%;margin-bottom:.5rem;">
+        <div style="font-size:.75rem;color:var(--text-muted);margin:.3rem 0 .2rem .2rem;">Tamanhos / Preços:</div>
+        ${variantRows}
+        <button class="btn btn-secondary btn-sm" style="margin-top:.4rem;" onclick="addEspecialVariant(${i})">+ Tamanho</button>
+        <div style="font-size:.75rem;font-weight:600;color:var(--text-muted);margin:.75rem 0 .3rem;">Recheios disponíveis <span style="font-weight:400">(opcional)</span></div>
+        <div class="tags-editor" style="margin-bottom:.35rem;">${fillingsTagsVariant}</div>
+        <div class="tag-add-row">
+          <input type="text" id="esp_recheio_input_${i}" placeholder="Ex: Chocolate 50%" onkeydown="if(event.key==='Enter'){addEspecialRecheio(${i});event.preventDefault();}">
+          <button class="btn btn-secondary btn-sm" onclick="addEspecialRecheio(${i})">+</button>
+        </div>
+      </div>`;
+    } else {
+      // Simple style
+      const fillingsTagsSimple = (item.recheios||[]).map((f,fi)=>
+        `<span class="tag-pill">${esc(f)} <button onclick="removeEspecialRecheio(${i},${fi})">✕</button></span>`).join('');
+      return `<div class="especial-item-card">
+        ${photoBlock}
+        <div class="price-row" style="margin-bottom:.5rem;">
+          <input type="text" value="${esc(item.nome)}" placeholder="Nome do produto (ex: Panetone Trufado 🎄)" oninput="setEspItem(${i},'nome',this.value)">
+          <input type="text" value="${esc(item.preco||'')}" placeholder="Preço (ex: R$ 45,00)" style="max-width:140px;" oninput="setEspItem(${i},'preco',this.value)">
+          <button class="btn btn-danger btn-sm" onclick="removeEspecialItem(${i})">✕</button>
+        </div>
+        <input type="text" value="${esc(item.descricao||'')}" placeholder="Descrição (ex: Recheado com brigadeiro gourmet)" oninput="setEspItem(${i},'descricao',this.value)" style="width:100%;margin-bottom:.5rem;">
+        <div style="font-size:.75rem;font-weight:600;color:var(--text-muted);margin:.4rem 0 .3rem;">Recheios disponíveis <span style="font-weight:400">(opcional)</span></div>
+        <div class="tags-editor" style="margin-bottom:.35rem;">${fillingsTagsSimple}</div>
+        <div class="tag-add-row">
+          <input type="text" id="esp_recheio_input_${i}" placeholder="Ex: Brigadeiro gourmet" onkeydown="if(event.key==='Enter'){addEspecialRecheio(${i});event.preventDefault();}">
+          <button class="btn btn-secondary btn-sm" onclick="addEspecialRecheio(${i})">+</button>
+        </div>
+      </div>`;
+    }
+  }).join('');
+}
+
+window.previewObs = function() {
+  const box = document.getElementById('obsPreview'); if (!box) return;
+  const t = document.getElementById('especialObservacoes').value;
+  let l = t.split(/\r?\n/).map(x => x.trim().replace(/^[-•*✦]\s*/, '')).filter(Boolean);
+  const esc = x => x.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  box.innerHTML = l.length ? l.map(x => '<div style="padding-left:1rem;position:relative;margin:.15rem 0;"><span style="position:absolute;left:0;color:#c94060;font-size:.7rem;">✦</span>' + esc(x) + '</div>').join('') : '<span style="color:#999;">Nada escrito ainda.</span>';
+};
+window.saveEspecial = async function() {
+  // Keep sync paused throughout — release AFTER we've confirmed the render
+  _syncPaused = true;
+  const cor = document.querySelector('input[name="especial_cor"]:checked')?.value || 'rose';
+  const mwppEl = document.getElementById('especialMensagemWpp');
+  const especial = {
+    ativo: document.getElementById('especialAtivo').checked,
+    titulo: document.getElementById('especialTitulo').value.trim(),
+    descricao: document.getElementById('especialDesc').value.trim(),
+    validade: document.getElementById('especialValidade').value,
+    mensagemWpp: mwppEl ? mwppEl.value.trim() : '',
+    observacoes: (document.getElementById('especialObservacoes')?.value || '').trim(),
+    velocidade: Math.max(2, Math.min(20, parseInt(document.getElementById('especialVelocidade')?.value) || 5)),
+    cor,
+    itens: window.especialItens
+      .filter(i => (i.nome && i.nome.trim()) || i.foto || (i.fotos && i.fotos.length) || (i.preco && i.preco.trim()) || (i.variants && i.variants.length))
+      .map(i => {
+        // Merge legacy foto into fotos array
+        let fotos = i.fotos && i.fotos.length ? [...i.fotos] : [];
+        if (i.foto && !fotos.includes(i.foto)) fotos.unshift(i.foto);
+        return {
+          nome: i.nome || '',
+          descricao: i.descricao || '',
+          fotos,
+          foto: '', // clear legacy field
+          preco: i.preco || '',
+          recheios: (i.recheios || []).filter(r => r.trim()),
+          variants: (i.variants || []).map(v => ({ name: v.name||'', price: v.price||'' }))
+        };
+      })
+  };
+  appData.especial = especial;
+  console.log('[Admin] Saving especial. itens:', especial.itens.length);
+  try {
+    await saveToFirestore({ especial });
+    // Re-render with exactly what was saved
+    window.especialItens = JSON.parse(JSON.stringify(especial.itens));
+    renderEspecialItens();
+    showToast('Cardápio especial salvo! ✓', 'success');
+  } catch(e) {
+    showToast('Erro ao salvar. Tente novamente.', 'error');
+  } finally {
+    // Release sync lock after a short delay so snapshot doesn't overwrite
+    setTimeout(() => { _syncPaused = false; }, 2000);
+  }
+};
+</script>
+</body>
+</html>
