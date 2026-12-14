@@ -684,6 +684,58 @@
       .cpa-body{padding:2px 10px 12px}
       .cpa-link{flex-direction:column}
     }
+    /* ── Ranking anual ── */
+    .rk-season{background:linear-gradient(135deg,rgba(201,168,76,.08),rgba(201,168,76,.02));border:1px solid var(--gold-border);border-radius:12px;padding:16px 18px;margin-bottom:22px}
+    .rk-season-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+    .rk-season-t{font-family:"Bebas Neue",sans-serif;font-size:19px;color:var(--gold);letter-spacing:.3px}
+    .rk-season-d{font-size:12px;color:var(--text-muted);margin-top:2px;max-width:520px;line-height:1.5}
+    .rk-season-btn{padding:9px 16px;border-radius:9px;border:1px solid var(--gold-border);background:var(--gold-dim);color:var(--gold);font-size:13px;font-weight:700;cursor:pointer;font-family:"DM Sans",sans-serif;white-space:nowrap;transition:all .15s}
+    .rk-season-btn:hover{background:var(--gold);color:#111}
+    .rk-season-info{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+    .rk-s-row{background:var(--bg2);border:1px solid rgba(255,255,255,.05);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:3px}
+    .rk-s-lbl{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text-dim)}
+    .rk-s-val{font-size:13px;color:var(--text-muted)}
+    .rk-s-val b{color:var(--text)}
+    .rk-s-val em{font-style:normal;font-size:11px;color:var(--gold);margin-left:4px}
+    .rk-h-empty{text-align:center;padding:22px 0;color:var(--text-muted);font-size:13px;line-height:1.7}
+    .rk-h-empty span{font-size:12px;color:var(--text-dim)}
+    .rk-h-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+    .rk-h-card{background:var(--bg3);border:1px solid var(--gold-border);border-radius:12px;padding:14px;position:relative;overflow:hidden}
+    .rk-h-card::before{content:'🏆';position:absolute;right:-6px;top:-10px;font-size:64px;opacity:.07}
+    .rk-h-year{font-family:"Bebas Neue",sans-serif;font-size:34px;line-height:1;background:linear-gradient(135deg,#c9a84c,#f0d78c,#c9a84c);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+    .rk-h-year span{font-size:14px;letter-spacing:2px;margin-right:6px}
+    .rk-h-period{font-size:11px;color:var(--text-dim);margin:2px 0 10px}
+    .rk-h-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;background:var(--bg2);margin-top:6px;border-left:3px solid transparent}
+    .rk-h-row.g{border-left-color:#FFD700}.rk-h-row.s{border-left-color:#C0C0C0}.rk-h-row.b{border-left-color:#CD7F32}
+    .rk-h-m{font-size:20px}
+    .rk-h-n{flex:1;min-width:0;display:flex;flex-direction:column}
+    .rk-h-n b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .rk-h-row.g .rk-h-n b{color:#FFD700}.rk-h-row.s .rk-h-n b{color:#C0C0C0}.rk-h-row.b .rk-h-n b{color:#CD7F32}
+    .rk-h-n span{font-size:11px;color:var(--text-dim)}
+    .rk-h-c{font-family:"Bebas Neue",sans-serif;font-size:20px;color:#4ade80}
+    .rk-h-c small{font-family:"DM Sans",sans-serif;font-size:10px;color:var(--text-dim)}
+    .rk-pick{width:360px;max-height:92vh;overflow-y:auto}
+    .rk-pick .adm-cal-days,.rk-pick .adm-cal-weekdays{grid-template-columns:repeat(7,minmax(0,1fr))}
+    .rk-pick .adm-cal-day{min-width:0;width:100%;aspect-ratio:auto;height:36px;padding:0}
+    .rk-pick-t{font-family:"Bebas Neue",sans-serif;font-size:20px;color:var(--gold);margin-bottom:12px}
+    .rk-time-lbl{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text-dim);margin:14px 0 8px}
+    .rk-time{display:flex;align-items:center;gap:8px;background:var(--bg2);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:8px}
+    .rk-time-col{flex:1;display:grid;grid-template-columns:repeat(6,1fr);gap:4px;max-height:118px;overflow-y:auto;padding-right:2px}
+    .rk-time-col button{padding:7px 0;border-radius:7px;border:1px solid transparent;background:none;color:var(--text-muted);font-size:13px;font-weight:600;cursor:pointer;font-family:"DM Sans",sans-serif;transition:all .12s}
+    .rk-time-col button:hover{background:var(--gold-dim);color:var(--gold)}
+    .rk-time-col button.on{background:var(--gold);color:#111;font-weight:800}
+    #rk-mm{grid-template-columns:repeat(4,1fr);flex:.75}
+    .rk-time-sep{font-family:"Bebas Neue",sans-serif;font-size:26px;color:var(--gold)}
+    .rk-quick{width:100%;margin-top:10px;padding:8px;border-radius:8px;border:1px dashed var(--gold-border);background:none;color:var(--gold);font-size:12px;font-weight:700;cursor:pointer;font-family:"DM Sans",sans-serif}
+    .rk-quick:hover{background:var(--gold-dim)}
+    .rk-preview{margin-top:12px;padding:10px 12px;border-radius:9px;background:rgba(22,163,74,.1);border:1px solid rgba(74,222,128,.3);color:#86efac;font-size:12.5px;text-align:center}
+    .rk-preview b{color:#4ade80}
+    .rk-preview.bad{background:rgba(220,38,38,.1);border-color:rgba(248,113,113,.3);color:#f87171}
+    .rk-pick-btns{display:flex;gap:10px;margin-top:14px}
+    .rk-pick-btns button{flex:1;padding:11px;border-radius:9px;font-size:14px;font-weight:700;cursor:pointer;font-family:"DM Sans",sans-serif}
+    .rk-pick-btns .c{border:1px solid rgba(255,255,255,.12);background:none;color:var(--text-muted)}
+    .rk-pick-btns .s{border:none;background:var(--gold);color:#111}
+    @media (max-width:640px){.rk-season-info{grid-template-columns:1fr}.rk-season-btn{width:100%}}
   </style>
 </head>
 <body>
@@ -1267,7 +1319,7 @@
 
     <!-- TOP 3 EM DESTAQUE -->
     <div style="margin-bottom:24px;">
-      <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;background:linear-gradient(135deg,#c9a84c,#f0d78c,#c9a84c);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:14px;">🏆 Top 3 em Destaque</div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;background:linear-gradient(135deg,#c9a84c,#f0d78c,#c9a84c);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:14px;">🏆 Top 3 em Destaque — <span class="rk-year"></span></div>
       <div id="top3-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;">
         <div style="text-align:center;padding:20px 16px;background:var(--bg2);border-radius:12px;border:1px solid rgba(255,215,0,0.3);">
           <div style="font-size:36px;margin-bottom:8px;">🥇</div>
@@ -1318,10 +1370,32 @@
       </details>
     </div>
 
+    <!-- RESET ANUAL DO RANKING -->
+    <div class="rk-season">
+      <div class="rk-season-top">
+        <div>
+          <div class="rk-season-t">🔄 Reset anual do ranking</div>
+          <div class="rk-season-d">Todo ano o ranking recomeça do zero. O Top 3 do ano que terminou fica guardado em "Campeões dos anos anteriores".</div>
+        </div>
+        <button type="button" class="rk-season-btn" onclick="openRankResetPicker()">📅 Alterar data e horário</button>
+      </div>
+      <div id="rk-season-info" class="rk-season-info"><div style="color:var(--text-dim);font-size:12px;">Carregando…</div></div>
+    </div>
+
+    <!-- CAMPEÕES DOS ANOS ANTERIORES (recolhido) -->
+    <details class="coll">
+      <summary>
+        <span class="coll-title">🏅 Campeões dos anos anteriores <span id="rk-history-count" style="color:var(--text-dim);font-size:14px;"></span></span>
+        <span class="coll-hint">Clique aqui para ver a lista</span>
+        <span class="coll-arrow">▾</span>
+      </summary>
+      <div id="rk-history-list" style="padding:4px 16px 16px;"></div>
+    </details>
+
     <!-- TOP 30 LISTA COMPLETA (recolhida) -->
     <details class="coll">
       <summary>
-        <span class="coll-title">📊 Ranking Completo — Top 30</span>
+        <span class="coll-title">📊 Ranking Completo — Top 30 · <span class="rk-year"></span></span>
         <span class="coll-hint">Clique aqui para ver a lista</span>
         <span class="coll-arrow">▾</span>
       </summary>
@@ -1559,7 +1633,7 @@
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-  import { getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot, setDoc, getDoc, getDocs, query, orderBy, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+  import { getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot, setDoc, getDoc, getDocs, query, orderBy, where, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
   import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
   const firebaseConfig = {
@@ -1680,6 +1754,7 @@
   function subscribeData(){
     onSnapshot(collection(db,COL),snap=>{
       allData=snap.docs.map(d=>{const x={id:d.id,...d.data()}; if(x.name) x.name=formatName(x.name); return x;});
+      rkDataLoaded = true; if(!checkRankingReset()) renderTop3();
       updateStats(); renderTable(); updateRevenueCards(); drawRevenueChart('year');
     });
     // Listener em tempo real para wallets — atualiza ranking GB$ automaticamente
@@ -3028,6 +3103,7 @@
         loadCancelledTab();
         applyAdminIconOnLoad();
         loadDoneTab(); // Carrega concluídos
+        startRankingSeason();  // ranking anual (reset programado)
         startCouponLiveData(); // mantém o contador de resgates dos cupons sincronizado
         // Inicializa a aba padrão corretamente
         setTimeout(()=>{ switchTab('appointments'); restoreListVisibility(); }, 100);
@@ -3810,24 +3886,12 @@
   };
 
   function renderTop3(){
-    const counts = {};
-    const names  = {};
-    const phones = {};
-    const today  = getTodayStr();
-    // Conta apenas agendamentos REALIZADOS (data passada, não bloqueado)
+    // Espera carregar o ranking do ano (config/ranking_season) para não publicar o ranking errado
+    if(!rankSeasonLoaded || !rankSeason || !rkDataLoaded) return;
+    // Conta apenas agendamentos REALIZADOS (data passada, não bloqueado) do ranking do ano atual
     // Fora do ranking: reservas feitas pelo administrador e o próprio barbeiro (Gabriel Ferreira).
     // Só contam clientes com perfil próprio que fizeram a própria reserva.
-    allData.filter(a=>a.status!=='Bloqueado' && a.bookedBy!=='admin' && (a.date < today || a.done===true)).forEach(a=>{
-      const d = (a.phone||'').replace(/\D/g,'');
-      if(!d || isRankingExcluded(d)) return;
-      counts[d] = (counts[d]||0) + 1;
-      if(!names[d]) names[d] = a.name||'—';
-      if(!phones[d]) phones[d] = a.phone||'—';
-    });
-    allClients.forEach(c=>{
-      if(c.digits && c.name){ names[c.digits]=c.name; phones[c.digits]=c.phone||'—'; }
-    });
-    const sorted = Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+    const { sorted, names, phones } = rkCompute(rankSeason.startAt || '', '');
 
     // TOP 3 em destaque (cards)
     const medals = ['top1','top2','top3'];
@@ -3878,9 +3942,207 @@
     })));
   }
 
+  // ═══════════════════════════════════════
+  // RANKING ANUAL — reset programado + campeões dos anos anteriores
+  // config/ranking_season → { year, startAt, resetAt, history:[{year,startAt,endAt,top3,top30,archivedAt}] }
+  // Datas no horário local, no formato "AAAA-MM-DDTHH:MM"
+  // ═══════════════════════════════════════
+  let rankSeason = null;
+  let rankSeasonLoaded = false;
+  let rkDataLoaded = false;
+  let rkResetting = false;
+  let rkSeasonStarted = false;
+  const rkPad = n => String(n).padStart(2,'0');
+  function rkNowLocal(){ const d = new Date(); return d.getFullYear()+'-'+rkPad(d.getMonth()+1)+'-'+rkPad(d.getDate())+'T'+rkPad(d.getHours())+':'+rkPad(d.getMinutes()); }
+  function rkDefaultSeason(){ const y = new Date().getFullYear(); return { year:y, startAt:'', resetAt:(y+1)+'-01-01T00:00', history:[] }; }
+  function rkAddYear(s){ let rest = s.slice(4); if(rest.startsWith('-02-29')) rest = '-02-28'+rest.slice(6); return (parseInt(s.slice(0,4))+1)+rest; }
+  function rkFmt(s){ if(!s) return ''; const [d,t] = s.split('T'); return d.split('-').reverse().join('/')+' às '+(t||'00:00'); }
+  function rkAptStamp(a){ const t = (a.time && /^\d{1,2}:\d{2}/.test(a.time)) ? a.time.padStart(5,'0').slice(0,5) : '00:00'; return (a.date||'')+'T'+t; }
+
+  // Conta os atendimentos realizados de cada cliente entre fromStamp (inclusive) e toStamp (exclusive)
+  function rkCompute(fromStamp, toStamp){
+    const counts = {}, names = {}, phones = {};
+    const today = getTodayStr();
+    allData.filter(a=>a.status!=='Bloqueado' && a.bookedBy!=='admin' && (a.date < today || a.done===true)).forEach(a=>{
+      const st = rkAptStamp(a);
+      if(fromStamp && st < fromStamp) return;
+      if(toStamp && st >= toStamp) return;
+      const d = (a.phone||'').replace(/\D/g,'');
+      if(!d || isRankingExcluded(d)) return;
+      counts[d] = (counts[d]||0) + 1;
+      if(!names[d]) names[d] = a.name||'—';
+      if(!phones[d]) phones[d] = a.phone||'—';
+    });
+    allClients.forEach(c=>{ if(c.digits && c.name){ names[c.digits]=c.name; phones[c.digits]=c.phone||'—'; } });
+    const sorted = Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+    return { sorted, names, phones };
+  }
+
+  function startRankingSeason(){
+    if(rkSeasonStarted) return;
+    rkSeasonStarted = true;
+    onSnapshot(doc(db,'config','ranking_season'), snap=>{
+      if(!snap.exists()){
+        rankSeason = rkDefaultSeason();
+        setDoc(doc(db,'config','ranking_season'), rankSeason).catch(e=>console.warn('ranking_season init:', e));
+      } else {
+        rankSeason = { ...rkDefaultSeason(), ...snap.data() };
+        if(!Array.isArray(rankSeason.history)) rankSeason.history = [];
+      }
+      rankSeasonLoaded = true;
+      renderRankSeasonUI();
+      if(!checkRankingReset()) renderTop3();
+    }, e=>console.warn('ranking_season:', e));
+    setInterval(()=>{ checkRankingReset(); renderRankSeasonUI(); }, 60000);
+  }
+
+  // Se a data/horário do reset já passou: guarda o Top 3 do ano no histórico e começa o ranking do ano seguinte
+  function checkRankingReset(){
+    if(!rankSeasonLoaded || !rankSeason || !rkDataLoaded || rkResetting) return false;
+    if(!rankSeason.resetAt || rkNowLocal() < rankSeason.resetAt) return false;
+    rkResetting = true;
+    const ref = doc(db,'config','ranking_season');
+    runTransaction(db, async tx=>{
+      const snap = await tx.get(ref);
+      let s = snap.exists() ? { ...rkDefaultSeason(), ...snap.data() } : rkDefaultSeason();
+      s.history = Array.isArray(s.history) ? [...s.history] : [];
+      const now = rkNowLocal();
+      let changed = false, guard = 0;
+      while(s.resetAt && now >= s.resetAt && guard++ < 20){
+        const { sorted, names, phones } = rkCompute(s.startAt, s.resetAt);
+        const top = sorted.slice(0,30).map(([d,c],i)=>({ pos:i+1, name:names[d]||'—', phone:phones[d]||'—', digits:d, count:c }));
+        s.history = s.history.filter(h=>h.year !== s.year);
+        s.history.push({ year:s.year, startAt:s.startAt||'', endAt:s.resetAt, top3:top.slice(0,3), top30:top, archivedAt:new Date().toISOString() });
+        s.startAt = s.resetAt;
+        s.year = (parseInt(s.year)||new Date().getFullYear()) + 1;
+        s.resetAt = rkAddYear(s.resetAt);
+        changed = true;
+      }
+      if(changed) tx.set(ref, s);
+      return changed ? s : null;
+    }).then(s=>{
+      if(s){ rankSeason = s; showToast('🏆 Ranking reiniciado! Começou o Ranking '+s.year+'.','green'); renderRankSeasonUI(); renderTop3(); }
+    }).catch(e=>{ console.warn('ranking reset:', e); showToast('Erro ao reiniciar o ranking: '+e.message,'red'); })
+      .finally(()=>{ rkResetting = false; });
+    return true;
+  }
+
+  function renderRankSeasonUI(){
+    if(!rankSeason) return;
+    const y = rankSeason.year;
+    document.querySelectorAll('.rk-year').forEach(el=>el.textContent = y);
+    const box = document.getElementById('rk-season-info');
+    if(box){
+      let left = '';
+      if(rankSeason.resetAt){
+        const ms = new Date(rankSeason.resetAt) - new Date();
+        if(ms > 0){
+          const days = Math.floor(ms/86400000), hrs = Math.floor((ms%86400000)/3600000);
+          left = days > 0 ? 'faltam '+days+' dia'+(days>1?'s':'') : (hrs > 0 ? 'faltam '+hrs+'h' : 'falta menos de 1 hora');
+        } else left = 'acontecendo agora…';
+      }
+      box.innerHTML =
+         '<div class="rk-s-row"><span class="rk-s-lbl">Ranking atual</span><span class="rk-s-val"><b>'+y+'</b> · contando desde '+(rankSeason.startAt ? rkFmt(rankSeason.startAt) : 'o início')+'</span></div>'
+        +'<div class="rk-s-row"><span class="rk-s-lbl">Próximo reset</span><span class="rk-s-val">'+(rankSeason.resetAt ? '📅 <b>'+rkFmt(rankSeason.resetAt)+'</b> <em>'+left+'</em>' : 'não programado')+'</span></div>';
+    }
+    const hist = document.getElementById('rk-history-list');
+    const cnt  = document.getElementById('rk-history-count');
+    const list = (rankSeason.history||[]).slice().sort((a,b)=>b.year-a.year);
+    if(cnt) cnt.textContent = list.length ? '('+list.length+')' : '';
+    if(hist){
+      if(!list.length){
+        hist.innerHTML = '<div class="rk-h-empty">🏅 Ainda não há anos anteriores.<br><span>Quando o reset acontecer, o Top 3 de '+y+' aparece aqui.</span></div>';
+      } else {
+        const medals = ['🥇','🥈','🥉'], cls = ['g','s','b'];
+        hist.innerHTML = '<div class="rk-h-grid">'+list.map(h=>{
+          const rows = [0,1,2].map(i=>{
+            const p = (h.top3||[])[i];
+            return '<div class="rk-h-row '+cls[i]+'"><span class="rk-h-m">'+medals[i]+'</span>'
+              +(p ? '<div class="rk-h-n"><b>'+esc(formatName(p.name||'—'))+'</b><span>'+esc(p.phone||'')+'</span></div><span class="rk-h-c">'+p.count+'<small> atend.</small></span>'
+                  : '<div class="rk-h-n"><b style="color:var(--text-dim)">—</b></div>')
+              +'</div>';
+          }).join('');
+          return '<div class="rk-h-card"><div class="rk-h-year"><span>Ranking</span>'+h.year+'</div>'
+            +'<div class="rk-h-period">'+(h.startAt ? rkFmt(h.startAt).split(' às ')[0] : 'Início')+' → '+rkFmt(h.endAt).split(' às ')[0]+'</div>'
+            +rows+'</div>';
+        }).join('')+'</div>';
+      }
+    }
+  }
+
+  // ── Modal: escolher data e horário do reset ──
+  let rkPick = { y:0, m:0, date:'', hh:'00', mm:'00' };
+  window.openRankResetPicker = function(){
+    if(!rankSeason){ showToast('Aguarde carregar o ranking','red'); return; }
+    const cur = rankSeason.resetAt || rkDefaultSeason().resetAt;
+    rkPick.date = cur.slice(0,10); rkPick.hh = cur.slice(11,13)||'00'; rkPick.mm = cur.slice(14,16)||'00';
+    const b = new Date(rkPick.date+'T12:00:00'); rkPick.y = b.getFullYear(); rkPick.m = b.getMonth();
+    let ov = document.getElementById('rk-pick-ov');
+    if(!ov){
+      ov = document.createElement('div'); ov.id = 'rk-pick-ov'; ov.className = 'adm-cal-overlay';
+      ov.onclick = e=>{ if(e.target === ov) ov.classList.remove('open'); };
+      document.body.appendChild(ov);
+    }
+    const hours = Array.from({length:24},(_,i)=>rkPad(i));
+    const mins  = Array.from({length:12},(_,i)=>rkPad(i*5));
+    ov.innerHTML = '<div class="adm-cal rk-pick">'
+      +'<div class="rk-pick-t">🔄 Reset anual do ranking</div>'
+      +'<div class="adm-cal-header"><button type="button" class="adm-cal-nav" onclick="rkNav(-1)">‹</button><div class="adm-cal-title" id="rk-cal-title"></div><button type="button" class="adm-cal-nav" onclick="rkNav(1)">›</button></div>'
+      +'<div class="adm-cal-weekdays">'+['D','S','T','Q','Q','S','S'].map(d=>'<div class="adm-cal-weekday">'+d+'</div>').join('')+'</div>'
+      +'<div class="adm-cal-days" id="rk-cal-days"></div>'
+      +'<div class="rk-time-lbl">🕒 Horário</div>'
+      +'<div class="rk-time"><div class="rk-time-col" id="rk-hh">'+hours.map(h=>'<button type="button" data-v="'+h+'" onclick="rkSetT(\'hh\',\''+h+'\')">'+h+'</button>').join('')+'</div>'
+      +'<div class="rk-time-sep">:</div>'
+      +'<div class="rk-time-col" id="rk-mm">'+mins.map(m=>'<button type="button" data-v="'+m+'" onclick="rkSetT(\'mm\',\''+m+'\')">'+m+'</button>').join('')+'</div></div>'
+      +'<button type="button" class="rk-quick" onclick="rkQuickNewYear()">🎆 1º de janeiro à meia-noite</button>'
+      +'<div class="rk-preview" id="rk-preview"></div>'
+      +'<div class="rk-pick-btns"><button type="button" class="c" onclick="document.getElementById(\'rk-pick-ov\').classList.remove(\'open\')">Cancelar</button><button type="button" class="s" onclick="saveRankReset()">💾 Salvar</button></div>'
+      +'</div>';
+    rkRender();
+    ov.classList.add('open');
+    setTimeout(()=>{ ['hh','mm'].forEach(k=>document.querySelector('#rk-'+k+' button.on')?.scrollIntoView({block:'center'})); },30);
+  };
+  function rkRender(){
+    const today = getTodayStr();
+    const ttl = document.getElementById('rk-cal-title'); if(!ttl) return;
+    ttl.textContent = ADM_MONTHS[rkPick.m]+' de '+rkPick.y;
+    const first = new Date(rkPick.y, rkPick.m, 1).getDay(), dim = new Date(rkPick.y, rkPick.m+1, 0).getDate();
+    let h = '';
+    for(let i=0;i<first;i++) h += '<div class="adm-cal-day empty"></div>';
+    for(let d=1; d<=dim; d++){
+      const iso = rkPick.y+'-'+rkPad(rkPick.m+1)+'-'+rkPad(d);
+      const past = iso < today;
+      h += '<button type="button" class="adm-cal-day'+(past?' past':'')+(iso===today?' today':'')+(iso===rkPick.date?' selected':'')+'" '+(past?'disabled':'onclick="rkPickDay(\''+iso+'\')"')+'>'+d+'</button>';
+    }
+    document.getElementById('rk-cal-days').innerHTML = h;
+    ['hh','mm'].forEach(k=>document.querySelectorAll('#rk-'+k+' button').forEach(b=>b.classList.toggle('on', b.dataset.v === rkPick[k])));
+    const val = rkPick.date+'T'+rkPick.hh+':'+rkPick.mm;
+    const pv = document.getElementById('rk-preview');
+    const past = val <= rkNowLocal();
+    pv.className = 'rk-preview'+(past?' bad':'');
+    pv.innerHTML = past ? '⚠️ Escolha uma data e horário no futuro.' : 'O ranking será reiniciado em <b>'+rkFmt(val)+'</b>';
+  }
+  window.rkNav = function(dir){ const d = new Date(rkPick.y, rkPick.m+dir, 1); rkPick.y = d.getFullYear(); rkPick.m = d.getMonth(); rkRender(); };
+  window.rkPickDay = function(iso){ rkPick.date = iso; rkRender(); };
+  window.rkSetT = function(k, v){ rkPick[k] = v; rkRender(); };
+  window.rkQuickNewYear = function(){
+    const y = new Date().getFullYear() + 1;
+    rkPick.date = y+'-01-01'; rkPick.hh = '00'; rkPick.mm = '00'; rkPick.y = y; rkPick.m = 0; rkRender();
+    ['hh','mm'].forEach(k=>document.querySelector('#rk-'+k+' button.on')?.scrollIntoView({block:'center'}));
+  };
+  window.saveRankReset = async function(){
+    const val = rkPick.date+'T'+rkPick.hh+':'+rkPick.mm;
+    if(val <= rkNowLocal()){ showToast('Escolha uma data e horário no futuro','red'); return; }
+    try{
+      await setDoc(doc(db,'config','ranking_season'), { resetAt: val }, { merge:true });
+      document.getElementById('rk-pick-ov')?.classList.remove('open');
+      showToast('Reset programado para '+rkFmt(val)+'!','green');
+    }catch(e){ showToast('Erro ao salvar: '+e.message,'red'); }
+  };
+
   async function saveRankingToFirestore(ranking){
     try {
-      await setDoc(doc(db,'config','ranking'),{ top30: ranking, updatedAt: new Date().toISOString() },{merge:true});
+      await setDoc(doc(db,'config','ranking'),{ top30: ranking, year: rankSeason ? rankSeason.year : new Date().getFullYear(), seasonStart: rankSeason ? (rankSeason.startAt||'') : '', updatedAt: new Date().toISOString() },{merge:true});
     } catch(e){ console.warn('saveRanking:',e); }
   }
 
