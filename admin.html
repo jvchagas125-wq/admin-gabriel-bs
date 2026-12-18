@@ -2296,8 +2296,8 @@
 
   async function loadAdminPlans(){
     try {
-      const snap = await getDocs(query(collection(db,'plans'), orderBy('order')));
-      adminPlans = snap.docs.map(d=>({id:d.id,...d.data()}));
+      const snap = await getDocs(collection(db,'plans'));
+      adminPlans = snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order||999)-(b.order||999));
     } catch(e){
       console.error('loadAdminPlans',e);
       adminPlans = [];
@@ -2498,16 +2498,15 @@
     const plans = collectAllPlans();
     if(plans.some(p=>!p.name)){ showToast('Preencha o nome de todos os planos','red'); return; }
     try {
-      // Apaga planos removidos
-      const existingSnap = await getDocs(collection(db,'plans'));
-      const existingIds = existingSnap.docs.map(d=>d.id);
-      const newIds = plans.map(p=>p.id);
-      for(const oldId of existingIds){
-        if(!newIds.includes(oldId)) await deleteDoc(doc(db,'plans',oldId));
-      }
-      // Salva/atualiza os planos atuais
+      // Salva/atualiza os planos atuais PRIMEIRO (a coleção nunca fica vazia no meio do salvamento)
       for(const p of plans){
         await setDoc(doc(db,'plans',p.id), p);
+      }
+      // Depois apaga os planos removidos
+      const existingSnap = await getDocs(collection(db,'plans'));
+      const newIds = plans.map(p=>p.id);
+      for(const d of existingSnap.docs){
+        if(!newIds.includes(d.id)) await deleteDoc(doc(db,'plans',d.id));
       }
       adminPlans = plans;
       showToast('Planos salvos com sucesso!','green');
